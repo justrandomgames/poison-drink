@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.claude/settings.local.json
+tools/art/raw/
+tools/art/cutout
+
+# Photos of the real pool-bar lamp: mood board only, taken in a home. Never commit (see docs/PRD.md section 9).
+reference/

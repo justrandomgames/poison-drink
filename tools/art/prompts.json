@@ -1,0 +1,205 @@
+{
+  "_style": {
+    "miniature": "photorealistic product photo of a glossy pearlescent resin miniature {subject}, softly illuminated from within like a decorative night light, warm glow shining through the clear glass, three-quarter view from slightly above, centered with space around it, isolated on a plain seamless pale aqua background, soft diffused studio light, subtle contact shadow, sharp detail, 100mm macro lens, no text, no logos, no letters",
+    "poison": "photorealistic product photo of the same glossy resin miniature {subject}, now overflowing with bubbling glowing bright purple fizz and violet foam spilling over the rim and dripping down the glass, purple bubbles popping, magical purple glow, same glass, same angle, plain seamless pale aqua background, no text, no logos",
+    "scene": "{subject}, glossy pearlescent resin miniature diorama style, softly illuminated from within like a decorative night light, photorealistic, sharp detail, no text, no logos, no letters"
+  },
+  "drinks/pineapple": {
+    "style": "miniature",
+    "subject": "tropical drink served in a hollowed-out golden pineapple cup with its leafy green crown, a pink bendy straw and a small pink paper cocktail umbrella",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/lime": {
+    "style": "miniature",
+    "subject": "vivid emerald green frozen lime slush drink, bright saturated green like a green apple, in a clear stemmed margarita glass with a white sugared rim and a green lime wedge, the drink is clearly green not yellow",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/pink": {
+    "style": "miniature",
+    "subject": "pink tropical drink in a clear curvy hurricane glass on a short stem, garnished with a yellow lemon wheel on the rim",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/blue": {
+    "style": "miniature",
+    "subject": "bright blue cocktail in a clear wide shallow coupe glass on a thin stem, with one red cherry",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/coconut": {
+    "style": "miniature",
+    "subject": "tropical drink served in a halved brown hairy coconut shell cup with white coconut flesh inside, a striped straw and a small turquoise paper cocktail umbrella",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/sunset": {
+    "style": "miniature",
+    "subject": "tall clear highball glass of layered drink fading from orange at the top to deep red at the bottom, with an orange slice on the rim",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/pineapple-poison": {
+    "style": "poison",
+    "from": "drinks/pineapple",
+    "strength": 0.45,
+    "subject": "pineapple cup drink with pink straw and umbrella",
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/lime-poison": {
+    "style": "poison",
+    "from": "drinks/lime",
+    "strength": 0.45,
+    "subject": "margarita glass with sugared rim",
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/pink-poison": {
+    "style": "poison",
+    "from": "drinks/pink",
+    "strength": 0.45,
+    "subject": "hurricane glass with lemon wheel",
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/blue-poison": {
+    "style": "poison",
+    "from": "drinks/blue",
+    "strength": 0.45,
+    "subject": "coupe glass with cherry",
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/coconut-poison": {
+    "style": "poison",
+    "from": "drinks/coconut",
+    "strength": 0.45,
+    "subject": "coconut cup drink with paper umbrella",
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "drinks/sunset-poison": {
+    "style": "poison",
+    "from": "drinks/sunset",
+    "strength": 0.45,
+    "subject": "highball glass with orange slice",
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9
+  },
+  "flamingo-float": {
+    "style": "miniature",
+    "subject": "inflatable flamingo pool float toy, glossy pearly bubblegum pink, a big round ring body with a long curved neck, white face with a black eye and a black-tipped curved beak, side view facing left, floating",
+    "w": 768,
+    "h": 768,
+    "out": [
+      480,
+      480
+    ],
+    "fill": 0.92
+  },
+  "flamingo-lean": {
+    "style": "miniature",
+    "subject": "inflatable flamingo pool float toy, glossy pearly bubblegum pink, a big round ring body, its long neck stretched forward and bent down as if leaning over to sneak something into a drink, white face with a black eye and a black-tipped curved beak, side view facing left",
+    "w": 768,
+    "h": 768,
+    "out": [
+      480,
+      480
+    ],
+    "fill": 0.92
+  },
+  "flamingo-smug": {
+    "style": "miniature",
+    "subject": "inflatable flamingo pool float toy, glossy pearly bubblegum pink, a big round ring body with a long curved neck held up proudly, head tilted back with a smug cheeky half-closed eye, white face with a black-tipped curved beak, side view facing left",
+    "w": 768,
+    "h": 768,
+    "out": [
+      480,
+      480
+    ],
+    "fill": 0.92
+  },
+  "canopy": {
+    "style": "scene",
+    "subject": "front view of a wide scalloped cafe awning canopy edge, alternating rounded vertical panels of glossy pearly pink and pearly white, each panel ending in a rounded scallop at the bottom, shiny plastic, filling the full width, isolated on a plain dark navy background",
+    "w": 1024,
+    "h": 512,
+    "out": [
+      1125,
+      0
+    ],
+    "fill": 1.0
+  },
+  "bar": {
+    "style": "scene",
+    "subject": "an empty round miniature bar counter top seen from slightly above, a wide flat elliptical disc of smooth pearly white resin with a thin polished chrome rim around the edge, completely empty with nothing on it, isolated on a plain dark navy background",
+    "w": 1024,
+    "h": 576,
+    "out": [
+      1125,
+      0
+    ],
+    "fill": 1.0
+  },
+  "pool": {
+    "style": "scene",
+    "subject": "top-down full-frame texture of clear turquoise aqua resin pool water with gentle ripples, crackled ice-like texture and soft caustic light, glowing from below, no objects, no edges, seamless",
+    "w": 768,
+    "h": 1344,
+    "out": [
+      750,
+      1300
+    ],
+    "cut": false
+  }
+}
