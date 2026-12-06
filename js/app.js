@@ -2,7 +2,7 @@
 
 import { ICONS, ICON_NAMES, RANDOM_GLYPH } from './icons.js';
 import { DRINK_NAMES, FLAMINGO, ALL_ART, SCENE_FILES, drinkSrc } from './drinks.js';
-import { ROUNDS, other, newMatch, startSipping, drinksLeft, sip, recordRound, upgradeMatch } from './game.js';
+import { ROUNDS, other, newMatch, startSipping, drinksLeft, drinksNow, sip, recordRound, upgradeMatch } from './game.js';
 import { fitScene } from './layout.js';
 import { animateSwaps } from './shuffle.js';
 import { celebrate, stopEffects } from './effects.js';
@@ -235,27 +235,29 @@ function updateHud() {
 }
 
 // ---------- The scene ----------
-function drinkButton(pos) {
+function drinkButton(pos, id) {
   const r = match.round;
-  const id = r.design;
   const sipped = r.sipped[pos] !== null;
+  const where = `${pos < 6 ? 'back' : 'front'} row, ${(pos % 6) + 1} from the left`;
+  // Only the .hit area inside takes taps: the picture's see-through margins overlap the neighbours'.
   return `<button class="drink${sipped ? ' sipped' : ''}" data-action="drink" data-id="${id}" data-pos="${pos}"
-      aria-label="${esc(DRINK_NAMES[id])}, ${sipped ? `sipped by ${esc(nameOf(r.sipped[pos]))}` : `drink ${pos + 1}`}">
-      <img src="${drinkSrc(id)}" alt="" draggable="false"></button>`;
+      aria-label="${esc(DRINK_NAMES[id])}, ${sipped ? `sipped by ${esc(nameOf(r.sipped[pos]))}` : where}">
+      <img src="${drinkSrc(id)}" alt="" draggable="false"><span class="hit"></span></button>`;
 }
 
-/** Draw the game screen: the bar, with the round's six drinks. */
+/** Draw the game screen: the bar, with the round's twelve drinks in two tiers. */
 function showGame() {
   setScreen(`
     <div class="screen game">
       <div class="scene ${artReady ? '' : 'loading'}">
         <div class="wall"></div>
         <div class="pole"></div>
+        <div class="shelf"></div>
         <div class="canopy"></div>
         <div class="counter"></div>
         <div class="water"></div>
         <img class="flamingo" src="${FLAMINGO.float}" alt="" draggable="false">
-        ${match.round.sipped.map((_, pos) => drinkButton(pos)).join('')}
+        ${drinksNow(match.round).map((id, pos) => drinkButton(pos, id)).join('')}
       </div>
       <header class="hud">${hudHtml()}</header>
     </div>`);
@@ -273,22 +275,27 @@ function placeDrink(el, slot) {
   el.classList.toggle('front', slot.row === 1);
 }
 
-/** The flamingo's spot in the pool, and its spot in the water in front of drink `pos` (default: the middle). */
+/**
+ * The flamingo's spot in the pool, and its spot leaning over drink `pos` (default: the middle of the
+ * front tier). At home it floats close to you, in the bottom right corner, partly out of the picture,
+ * with its head just over the counter's edge.
+ */
 function flamingoSpots(pos = null) {
   const L = layout;
   const scene = app.querySelector('.scene');
-  const { width } = scene.getBoundingClientRect();
+  const { width, height } = scene.getBoundingClientRect();
   const inset = parseFloat(getComputedStyle(scene).paddingLeft) || 0;
-  const size = Math.round(Math.max(64, Math.min(L.water * 1.55, L.drink * 1.3, 150)));
-  // Floating: the bottom of the ring sits a little under the waterline.
-  const floatTop = L.waterTop + L.water - size * 0.86;
+  const size = Math.round(Math.max(96, Math.min(L.drink * 1.35, height * 0.55, 260)));
+  const slot = L.slots[pos ?? 8];
   return {
     size,
-    home: { left: width - inset - size - 10, top: floatTop },
+    // The float picture's head starts 22% down from its top.
+    home: { left: width - inset - size * 0.92, top: Math.max(L.counterTop - size * 0.3, height - size * 0.78) },
     bar: {
-      // It faces left, so its beak (about 20% in from its left edge) reaches over the drink.
-      left: Math.max(inset, Math.min(width - inset - size, (pos === null ? width / 2 : L.slots[pos].left + L.drink / 2) - size * 0.2)),
-      top: Math.min(floatTop, L.waterTop - size * 0.55),
+      // It faces left, and leaning, its beak's tip is about 9% in from the left and 47% down:
+      // it goes to the top of the drink's glass.
+      left: Math.max(-size * 0.05, Math.min(width - size, slot.left + slot.size / 2 - size * 0.09)),
+      top: slot.top + slot.size * 0.3 - size * 0.47,
     },
   };
 }
@@ -376,16 +383,18 @@ async function poisonSequence() {
   bannerNote = null;
   updateHud();
   await wait(speed(500));
+  // The drink stays in front of the flamingo, so everyone sees which one it poisons.
+  const target = slotEls[r.poisonedAt];
+  target.style.zIndex = 8;
   let spots = flamingoSpots(r.poisonedAt);
   await paddle(fl, spots.home, spots.bar, 1300);
   fl.src = FLAMINGO.lean;
   await fl.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-10deg) translateY(5%)' }, { transform: 'rotate(0)' }], { duration: speed(600) }).finished;
 
   // The poison goes in.
-  const target = slotEls[r.poisonedAt];
   const img = target.querySelector('img');
   const s = layout.slots[r.poisonedAt];
-  img.src = drinkSrc(r.design, true);
+  img.src = drinkSrc(r.drinks[r.poisonedAt], true);
   target.classList.add('poisoned');
   bubbles(target);
   await Promise.all([
@@ -396,7 +405,7 @@ async function poisonSequence() {
   await wait(speed(1100));
   // The fizz sinks in: from here it looks just like the others.
   await img.animate([{ opacity: 1 }, { opacity: 0.2 }], { duration: speed(350), fill: 'forwards' }).finished;
-  img.src = drinkSrc(r.design);
+  img.src = drinkSrc(r.drinks[r.poisonedAt]);
   target.classList.remove('poisoned');
   await img.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: speed(350), fill: 'forwards' }).finished;
   img.getAnimations().forEach((a) => a.cancel());
@@ -404,6 +413,7 @@ async function poisonSequence() {
   fl.src = FLAMINGO.float;
   spots = flamingoSpots(r.poisonedAt);
   await paddle(fl, spots.bar, spots.home, 1000);
+  target.style.zIndex = '';
 
   bannerNote = 'Keep your eye on the poisoned drink!';
   updateHud();

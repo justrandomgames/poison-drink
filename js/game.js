@@ -3,13 +3,25 @@
 // The random-number generator is passed in, so tests can control it.
 
 export const DRINKS = ['pineapple', 'lime', 'pink', 'blue', 'coconut', 'sunset']; // the drink designs
-export const COUNT = 6; // drinks on the bar; must stay even
+export const COUNT = 12; // drinks on the bar, in two tiers of six
+export const TYPES = 3; // designs in a round, picked at random
+export const PER_TYPE = COUNT / TYPES; // drinks of each design; must stay even (see newRound)
 export const ROUNDS = 3;
-export const SHUFFLE_STEPS = 14; // steps in the shuffle; a step swaps one or two pairs at once
-export const DOUBLE_SWAP = 0.55; // chance a step (after the first two) swaps two pairs at once
+export const SHUFFLE_STEPS = 16; // steps in the shuffle; a step swaps up to three pairs at once
 
 export const other = (player) => 1 - player;
 const randInt = (rng, n) => Math.floor(rng() * n);
+const pickOut = (rng, list) => list.splice(randInt(rng, list.length), 1)[0];
+
+/** A random ordering of `items` (Fisher–Yates). */
+export function shuffled(rng, items) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = randInt(rng, i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 /** A list of `count` swaps of two different positions. */
 export function makeSwaps(rng, size, count) {
@@ -21,17 +33,27 @@ export function makeSwaps(rng, size, count) {
 }
 
 /**
- * The shuffle: `count` steps, each one or two swaps of different positions. Two swaps in one step
- * never share a position, so they can be animated at the same time.
+ * The shuffle for drinks laid out as `drinks` (a design per position) when the one at `poisonedAt`
+ * is poisoned: `count` steps of up to three swaps, done at the same time, that never share a position.
+ * The first two steps are single swaps, so it starts gently.
+ * Following the poisoned drink only matters among the drinks that look like it, so every step swaps
+ * two of those lookalikes, picked evenly from all of them: the poisoned one moves in half of those
+ * swaps, and nothing tells it apart from the others except where it went. The other swaps are anywhere.
  */
-export function makeShuffle(rng, size, count = SHUFFLE_STEPS) {
+export function makeShuffle(rng, drinks, poisonedAt, count = SHUFFLE_STEPS) {
+  const look = drinks[poisonedAt];
+  let row = [...drinks];
   return Array.from({ length: count }, (_, k) => {
-    const [first] = makeSwaps(rng, size, 1);
-    if (k < 2 || size < 4 || rng() >= DOUBLE_SWAP) return [first];
-    const rest = [...Array(size).keys()].filter((i) => !first.includes(i));
-    const a = rest.splice(randInt(rng, rest.length), 1)[0];
-    const b = rest[randInt(rng, rest.length)];
-    return [first, [a, b]];
+    const free = [...row.keys()];
+    const alike = free.filter((i) => row[i] === look);
+    const a = pickOut(rng, alike);
+    const b = pickOut(rng, alike);
+    const step = [[a, b]];
+    const want = k < 2 ? 1 : 1 + (rng() < 0.75 ? 1 : 0) + (rng() < 0.45 ? 1 : 0);
+    const rest = free.filter((i) => i !== a && i !== b);
+    while (step.length < want) step.push([pickOut(rng, rest), pickOut(rng, rest)]);
+    row = applySwaps(row, [step]);
+    return step;
   });
 }
 
@@ -45,18 +67,34 @@ export function applySwaps(items, swaps) {
 /** Where the drink standing at `position` ends up after the shuffle. */
 export const follow = (position, size, shuffle) => applySwaps([...Array(size).keys()], shuffle).indexOf(position);
 
+/** The design at each position: as laid out while the flamingo works, and after the shuffle once sipping starts. */
+export const drinksNow = (round) => (round.phase === 'poisoning' ? round.drinks : applySwaps(round.drinks, round.shuffle));
+
+/** The designs in a round, in the order they first appear. */
+export const designsOf = (round) => [...new Set(round.drinks)];
+
 /**
- * A new round. Every drink is the same `design`, picked at random (not last round's, if given).
- * The flamingo poisons the drink at `poisonedAt` where everyone can see, then the drinks shuffle.
- * `poison` is where it ends up: players who follow the shuffle know it, and that's the game.
+ * A new round: three designs picked at random (not exactly last round's three, if given), four
+ * drinks of each, in a random order. The flamingo poisons the drink at `poisonedAt` where everyone
+ * can see, then the drinks shuffle. `poison` is where it ends up: players who follow the shuffle
+ * know it, and that's the game.
+ * Every design comes in an even number. Everyone can see which design was poisoned, so the drinks
+ * of the other designs are safe sips; with an even number of those and of the lookalikes, the first
+ * sipper is no worse off than the second when players guess (PRD section 7).
  */
-export function newRound(rng, starter, lastDesign = null, count = COUNT) {
-  if (count % 2 !== 0) throw new Error('The number of drinks must be even, or the first sipper is at a disadvantage');
-  const designs = DRINKS.filter((d) => d !== lastDesign);
-  const shuffle = makeShuffle(rng, count);
+export function newRound(rng, starter, lastDesigns = null, count = COUNT) {
+  const per = count / TYPES;
+  if (!Number.isInteger(per) || per % 2 !== 0) {
+    throw new Error('Each design must come in an even number, or the first sipper is at a disadvantage');
+  }
+  let designs;
+  do designs = shuffled(rng, DRINKS).slice(0, TYPES);
+  while (lastDesigns && designs.every((d) => lastDesigns.includes(d)));
+  const drinks = shuffled(rng, designs.flatMap((d) => Array(per).fill(d)));
   const poisonedAt = randInt(rng, count);
+  const shuffle = makeShuffle(rng, drinks, poisonedAt);
   return {
-    design: designs[randInt(rng, designs.length)],
+    drinks, // the design at each position before the shuffle (drinksNow gives them after)
     poisonedAt, // the position the flamingo poisons, in view, before the shuffle
     shuffle,
     poison: follow(poisonedAt, count, shuffle), // position after the shuffle
@@ -95,7 +133,7 @@ export function sip(round, position) {
 }
 
 // ---- Match: 3 rounds, all played. The first sipper is random, then switches each round. ----
-// Known tilt (PRD, 2026-12-06): players who follow the shuffle avoid the poison, and with 5 safe
+// Known tilt (PRD, 2026-12-06): players who follow the shuffle avoid the poison, and with 11 safe
 // drinks the second sipper is the one left with it. Robert and Arthur chose this on purpose.
 
 export function newMatch(rng, players) {
@@ -125,7 +163,7 @@ export function recordRound(match, rng) {
       score,
       history,
       roundNumber: match.roundNumber + 1,
-      round: newRound(rng, other(round.starter), round.design),
+      round: newRound(rng, other(round.starter), designsOf(round)),
     };
   }
   // Three rounds with one point each can't tie.
@@ -135,14 +173,19 @@ export function recordRound(match, rng) {
 /**
  * Checks a saved match before resuming it, and upgrades older saved shapes. Throws if it can't be
  * resumed, so the app can start fresh and keep the players.
- * Shape 1 (before 2026-12-06): six different drinks (`drinks`, `from`) and a hidden poison. A round
- * in progress restarts under today's rules, keeping the score; a finished round keeps its result.
+ * Shape 1 (before 2026-12-06): six different drinks (`drinks`, `from`) and a hidden poison.
+ * Shape 2 (2026-12-06): six drinks of one `design`.
+ * A round in progress restarts under today's rules, keeping the score. A finished round keeps its
+ * result, shown with all twelve drinks in its design.
  */
 export function upgradeMatch(match, rng = Math.random) {
   let r = match?.round;
-  if (r && !r.design && Array.isArray(r.drinks)) {
+  const shape1 = r && !r.design && Array.isArray(r.drinks) && r.drinks.length === 6 && 'from' in r;
+  if (r && (r.design || shape1)) {
+    const design = r.design ?? r.drinks[r.poison];
     r = r.phase === 'over'
-      ? { design: r.drinks[r.poison], poisonedAt: r.poison, shuffle: [], poison: r.poison, sipped: r.sipped,
+      ? { drinks: Array(COUNT).fill(design), poisonedAt: r.poison, shuffle: [], poison: r.poison,
+        sipped: [...r.sipped, ...Array(COUNT - r.sipped.length).fill(null)],
         starter: r.starter, turn: r.turn, phase: 'over', loser: r.loser }
       : newRound(rng, r.starter);
     match = { ...match, round: r };
@@ -151,7 +194,7 @@ export function upgradeMatch(match, rng = Math.random) {
   const ok = Array.isArray(match.players) && match.players.length === 2
     && Array.isArray(match.score) && match.score.length === 2
     && Array.isArray(match.history) && match.history.length === match.score[0] + match.score[1]
-    && n === COUNT && DRINKS.includes(r.design)
+    && n === COUNT && Array.isArray(r.drinks) && r.drinks.length === n && r.drinks.every((d) => DRINKS.includes(d))
     && Number.isInteger(r.poisonedAt) && r.poisonedAt >= 0 && r.poisonedAt < n
     && Array.isArray(r.shuffle)
     && Number.isInteger(r.poison) && r.poison >= 0 && r.poison < n

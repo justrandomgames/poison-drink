@@ -170,7 +170,7 @@
   },
   "wall": {
     "style": "scene",
-    "subject": "straight-on flat front view of the back wall of a cheerful tropical beach hut, the wall fills the whole picture edge to edge, woven bamboo wall with a fringe of dried palm thatch along the top, a pink surfboard leaning on the wall, a pink-and-white striped life ring hanging on a hook, a string of warm glowing round paper lanterns, two big starfish and a scallop shell pinned to the bamboo, a ukulele hanging on a peg, a potted palm on the floor, a glowing pink neon flamingo outline, warm cosy evening light, gentle soft focus",
+    "subject": "straight-on flat front view of a plain wall made of vertical honey-coloured bamboo poles side by side, the bamboo fills the whole picture edge to edge, evenly spaced poles with small joints, warm cosy evening light glowing between the poles, gentle soft focus",
     "w": 1344,
     "h": 768,
     "out": [
@@ -178,27 +178,7 @@
       860
     ],
     "cut": false,
-    "seed": 3005,
-    "retouch": [
-      [
-        792,
-        416,
-        830,
-        438
-      ],
-      [
-        772,
-        474,
-        840,
-        560
-      ],
-      [
-        772,
-        672,
-        832,
-        694
-      ]
-    ]
+    "seed": 3006
   },
   "counter": {
     "style": "scene",

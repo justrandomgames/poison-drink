@@ -29,11 +29,12 @@ export async function animateSwaps(els, slots, steps, { stepMs = 300, lift = 0.4
       const eb = order[b];
       const sa = slots[a];
       const sb = slots[b];
-      // Longer swaps hop higher; the second swap of a step dips the other way, so the paths cross.
-      const reach = Math.min(1.6, 0.6 + Math.abs(a - b) * 0.25);
-      const hop = Math.max(sa.size, sb.size) * lift * reach * (n === 1 ? -0.7 : 1);
-      ea.style.zIndex = 8;
-      eb.style.zIndex = 7;
+      // Longer swaps hop higher; the second and third swaps of a step dip the other way, so the paths cross.
+      const dist = Math.hypot(sa.left - sb.left, sa.top - sb.top) / sa.size;
+      const reach = Math.min(1.4, 0.5 + dist * 0.3);
+      const hop = Math.max(sa.size, sb.size) * lift * reach * (n === 0 ? 1 : -0.6);
+      ea.style.zIndex = 9;
+      eb.style.zIndex = 8;
       return Promise.all([
         ea.animate([box(sa), mid(sa, sb, -hop), box(sb)], opts).finished,
         eb.animate([box(sb), mid(sb, sa, hop * 0.35), box(sa)], opts).finished,

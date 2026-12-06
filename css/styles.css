@@ -163,7 +163,7 @@ button:disabled { cursor: default; opacity: 0.6; }
 .game { padding: 0; position: relative; }
 .hud {
   position: absolute;
-  z-index: 8;
+  z-index: 20;
   top: calc(var(--safe-top) + 8px);
   left: calc(var(--safe-left) + 10px);
   right: calc(var(--safe-right) + 10px);
@@ -217,11 +217,13 @@ button:disabled { cursor: default; opacity: 0.6; }
 }
 
 /* ---------- The scene: you're in the pool, looking at the bar ---------- */
-/* Layers, back to front: the back wall, the umbrella pole, the canopy, the counter, the water, the
-   flamingo, the drinks. Positions come from js/layout.js. */
+/* Layers, back to front: the back wall, the umbrella pole, the raised shelf, the back tier of drinks,
+   the counter, the front tier, the canopy, the flamingo, and drinks moving in the shuffle. The water
+   is under the counter. Positions come from js/layout.js. */
 .scene {
   --drink: 100px;
   --canopy-h: 70px;
+  --shelf-top: 120px;
   --counter-top: 230px;
   --counter-h: 64px;
   --water-top: 294px;
@@ -234,7 +236,7 @@ button:disabled { cursor: default; opacity: 0.6; }
   user-select: none;
   -webkit-user-select: none;
 }
-.wall, .canopy, .counter, .water, .pole { position: absolute; pointer-events: none; }
+.wall, .canopy, .shelf, .counter, .water, .pole { position: absolute; pointer-events: none; }
 
 .wall {
   z-index: 0;
@@ -242,14 +244,14 @@ button:disabled { cursor: default; opacity: 0.6; }
   right: 0;
   top: 0;
   height: calc(var(--counter-top) + 12px);
-  background: url("../art/wall.webp") center 40% / cover no-repeat;
+  background: url("../art/wall.webp") center / cover no-repeat;
 }
 /* A warm glow behind the drinks, as if the bar were lit from inside. */
 .wall::after {
   content: "";
   position: absolute;
-  inset: auto 8% 0;
-  height: calc(var(--drink) * 1.4);
+  inset: auto 8% calc(var(--counter-top) - var(--shelf-top));
+  height: calc(var(--drink) * 1.3);
   background: radial-gradient(closest-side, rgba(255, 214, 232, 0.3), transparent);
 }
 html:not(.art-ok) .wall { background: linear-gradient(180deg, #3a2a2a, #6b4a32 60%, #8a6340); }
@@ -260,14 +262,14 @@ html:not(.art-ok) .wall { background: linear-gradient(180deg, #3a2a2a, #6b4a32 6
   left: calc(50% - 4px);
   width: 8px;
   top: calc(var(--canopy-h) - 8px);
-  height: calc(var(--counter-top) - var(--canopy-h) + 8px);
+  height: calc(var(--shelf-top) - var(--canopy-h) + 8px);
   border-radius: 4px;
   background: linear-gradient(90deg, #7d8a92, #f4f7f9 40%, #b9c3c9 60%, #6f7b83);
   opacity: 0.9;
 }
 
 .canopy {
-  z-index: 2;
+  z-index: 6;
   left: 0;
   right: 0;
   top: 0;
@@ -282,8 +284,23 @@ html:not(.art-ok) .canopy {
   border-radius: 0 0 22px 22px;
 }
 
+/* The raised shelf the back tier stands on: the counter's art again, a little darker, further back.
+   Its front goes down behind the front tier to the counter. */
+.shelf {
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: calc(var(--shelf-top) - 6px);
+  height: calc(var(--counter-top) - var(--shelf-top) + 6px);
+  background: url("../art/counter.webp") center 22% / 102% auto no-repeat;
+  filter: brightness(0.8) drop-shadow(0 -2px 6px rgba(0, 0, 0, 0.25));
+}
+html:not(.art-ok) .shelf {
+  background: linear-gradient(180deg, #e9e2e6 0 10%, #9aa4aa 10% 13%, #b8924f 13%);
+}
+
 .counter {
-  z-index: 3;
+  z-index: 4;
   left: 0;
   right: 0;
   top: calc(var(--counter-top) - 6px);
@@ -299,6 +316,7 @@ html:not(.art-ok) .counter {
 
 .water {
   z-index: 4;
+  /* under the counter's drop shadow */
   left: 0;
   right: 0;
   top: var(--water-top);
@@ -310,7 +328,7 @@ html:not(.art-ok) .water { background: linear-gradient(180deg, #5fd6d8, #1e9fb0)
 
 .flamingo {
   position: absolute;
-  z-index: 5;
+  z-index: 7;
   pointer-events: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 6px 8px rgba(0, 40, 50, 0.4));
@@ -318,7 +336,8 @@ html:not(.art-ok) .water { background: linear-gradient(180deg, #5fd6d8, #1e9fb0)
 
 .drink {
   position: absolute;
-  z-index: 6;
+  z-index: 3;
+  pointer-events: none; /* taps land on .hit, the glass: the picture's margins overlap the neighbours' */
   border: 0;
   padding: 0;
   margin: 0;
@@ -336,6 +355,13 @@ html:not(.art-ok) .water { background: linear-gradient(180deg, #5fd6d8, #1e9fb0)
   filter: drop-shadow(0 4px 5px rgba(0, 40, 50, 0.35)) drop-shadow(0 0 12px rgba(255, 236, 210, 0.22));
   transition: opacity 0.25s ease;
 }
+.drink.front { z-index: 5; }
+.drink .hit {
+  position: absolute;
+  inset: 6% 8% 4%; /* keep in step with HIT in tests/layout.test.js */
+  pointer-events: auto;
+  border-radius: 14px;
+}
 .drink:active img { transform: scale(0.94); }
 /* Sipped drinks fade, so players can see which ones are left. */
 .drink.sipped img { opacity: 0.32; filter: grayscale(0.5) drop-shadow(0 4px 5px rgba(0, 40, 50, 0.25)); }
@@ -348,7 +374,7 @@ html:not(.art-ok) .water { background: linear-gradient(180deg, #5fd6d8, #1e9fb0)
 }
 .bubble {
   position: absolute;
-  z-index: 7;
+  z-index: 10;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -356,16 +382,16 @@ html:not(.art-ok) .water { background: linear-gradient(180deg, #5fd6d8, #1e9fb0)
   pointer-events: none;
 }
 
-.scene.locked .drink { pointer-events: none; }
+.scene.locked .drink .hit { pointer-events: none; }
 .scene.loading .drink img { opacity: 0; }
 .scene.loading::after {
   content: "Mixing the drinks…";
   position: absolute;
-  z-index: 7;
+  z-index: 10;
   left: 0;
   right: 0;
   top: var(--row-top);
-  height: var(--drink);
+  height: calc(var(--drink) * 2);
   display: grid;
   place-items: center;
   font-size: 18px;
@@ -375,7 +401,7 @@ html:not(.art-ok) .water { background: linear-gradient(180deg, #5fd6d8, #1e9fb0)
 
 .sparkle {
   position: absolute;
-  z-index: 6;
+  z-index: 10;
   width: 16px;
   height: 16px;
   pointer-events: none;
@@ -384,20 +410,6 @@ html:not(.art-ok) .water { background: linear-gradient(180deg, #5fd6d8, #1e9fb0)
   -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
   mask: radial-gradient(circle, #000 30%, transparent 70%);
   opacity: 0;
-}
-
-.pool {
-  flex: 1 0 var(--pool-h);
-  position: relative;
-  z-index: 0;
-  margin-top: calc(var(--drink) * -0.12);
-  background: url("../art/pool.webp") center top / cover no-repeat;
-  box-shadow: inset 0 10px 18px rgba(255, 255, 255, 0.18), inset 0 -20px 30px rgba(0, 30, 40, 0.35);
-}
-html:not(.art-ok) .pool {
-  background:
-    repeating-radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.12) 0 4px, transparent 4px 22px),
-    linear-gradient(180deg, #7fe3e0, #2fb3c0 60%, #1a8fa3);
 }
 
 /* ---------- Toast ---------- */

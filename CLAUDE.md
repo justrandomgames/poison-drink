@@ -5,7 +5,7 @@ Arthur's game (designer and owner); Robert is product lead. Part of Just Random 
 ## Rules of the road
 
 - **Rules are pure functions** in `js/game.js`: no DOM, RNG injected, plain JSON state, `{ round, outcome }` results. Every rule and every way a round or match ends has a test.
-- **Check every rule change for fairness before building it**, with rough numbers, and log it in the PRD's decisions table with the date. The drink count must stay even (an odd count tilts against the first sipper when players guess).
+- **Check every rule change for fairness before building it**, with rough numbers, and log it in the PRD's decisions table with the date. The drink count, and the count of each design, must stay even (an odd count tilts against the first sipper when players guess; everyone sees the poisoned design, so the other designs are safe sips).
 - **The shuffle never cheats.** Everyone watches the flamingo poison a drink, and the animation shows exactly the swaps in `round.shuffle`; `poison` is where that drink ends up. Following it is the skill, and it tilts against the second sipper (PRD section 7, chosen by Robert).
 - Tests: `npm test` (runs `node --test tests/*.test.js`; the glob matters).
 - Dev server: `npm run serve` on port **8766**, or the `poison-drink` entry in `.claude/launch.json`.
