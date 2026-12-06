@@ -134,7 +134,7 @@ Every rule change gets checked against these numbers before it's built.
 
 | Asset | Files | Notes |
 |-------|-------|-------|
-| Scene | `art/canopy.webp`, `art/wall.webp`, `art/counter.webp`, `art/water.webp` | Layers instead of one picture, so the canopy and pool can be cropped to fit short screens while the tiers keep their size. The back shelf is the counter picture again, a little darker. The wall is a plain bamboo screen. No drinks and no flamingo in any of them. |
+| Scene | `art/canopy.webp`, `art/bamboo-wall.webp`, `art/counter.webp`, `art/water.webp` | Layers instead of one picture, so the canopy and pool can be cropped to fit short screens while the tiers keep their size. The back shelf is the counter picture again, a little darker. The wall is a plain bamboo screen. No drinks and no flamingo in any of them. |
 | Drinks | `art/drinks/<id>.webp` × 6 | Cutouts |
 | Poisoned drinks | `art/drinks/<id>-poison.webp` × 6 | A generated glowing purple-fizz cutout laid over each safe drink's rim (`tools/art/poison.py`), so the glass at the reveal is exactly the one the players saw. Not tinted with a colour filter, which looks fake on photos. |
 | Flamingo | `art/flamingo-float.webp`, `art/flamingo-lean.webp`, `art/flamingo-smug.webp` | Inflatable pool flamingo: floating, leaning over the bar, and smug (shown when someone gets the poisoned drink) |

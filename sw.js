@@ -5,10 +5,12 @@
 // and icons are cache-first, since they rarely change. Code is fetched with `cache: 'no-cache'`,
 // so the browser checks with GitHub Pages instead of reusing its own 10-minute copy. Without
 // that, a new script could be cached next to an old one.
-// Code updates don't need a VERSION bump. Bump it only to throw away cached art (for example
-// after redrawing a drink); that makes every phone download all the art again.
+// Code updates don't need a VERSION bump. When art changes, give the new picture a new file name
+// (the old one can sit in caches on phones), and bump VERSION to throw away the old cached art.
+// Art is fetched with `cache: 'no-cache'` too when it goes into the cache, so the browser's own
+// 10-minute copy of an older picture can't end up in a new cache.
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `poison-drink-${VERSION}`;
 const CORE = [
   './',
@@ -69,12 +71,12 @@ async function networkFirst(request) {
   }
 }
 
-// Art and icons: one version can't break another, so the browser's own HTTP cache is fine here.
+// Art and icons: from the cache once they're in it. The first fetch checks with the server.
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) return cached;
-  const res = await fetch(request);
+  const res = await fetch(request, { cache: 'no-cache' });
   if (res.ok) cache.put(request, res.clone());
   return res;
 }

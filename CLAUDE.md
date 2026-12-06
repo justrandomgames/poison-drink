@@ -10,7 +10,7 @@ Arthur's game (designer and owner); Robert is product lead. Part of Just Random 
 - Tests: `npm test` (runs `node --test tests/*.test.js`; the glob matters).
 - Dev server: `npm run serve` on port **8766**, or the `poison-drink` entry in `.claude/launch.json`.
 - Storage key `poison-drink:v1`. When the saved shape changes, upgrade old saves in `upgradeMatch` instead of throwing them away.
-- Service worker: code network-first with `no-cache`, art cache-first. Bump `VERSION` in `sw.js` only when art changes. Not registered on localhost.
+- Service worker: code network-first with `no-cache`, art cache-first. When a picture changes, give it a new file name (phones can hold the old one in caches) and bump `VERSION` in `sw.js`. Not registered on localhost.
 - No runtime dependencies, CDNs, analytics or third-party requests. No sound. Landscape only (a phone held upright shows "Turn your phone sideways").
 - **Art is unbranded** (no text, logos, brand looks). Regenerate with `tools/art/generate.py` and review every image with `tools/art/sheet.py` at full and phone size. See `docs/ART-SPEC.md`.
 - **Never commit the lamp photos.** They live in `reference/` (git-ignored): the repo is public and they were taken in a home.

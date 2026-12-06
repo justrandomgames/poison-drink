@@ -9,13 +9,14 @@
    (Poisoned drinks aren't generated here: tools/art/poison.py lays a generated fizz over the safe drink.)
 2. Cut out with Apple Vision (tools/art/cutout, compiled from cutout.swift), unless "cut" is false.
 3. Trim, fit and save WebP with transparency. "retouch" boxes (in the output picture) are blurred, for
-   marks that look like lettering or a logo (the ukulele on the wall). Remeasure them after a reseed. "fill_holes" fills holes the cutout punched through a
+   marks that look like lettering or a logo. Remeasure them after a reseed. "fill_holes" fills holes the cutout punched through a
    solid object (the canopy); never use it on the drinks, whose clear glass should stay see-through.
 
 Needs macOS 14+, Pillow, and mflux in ~/.venvs/snack-art (shared with Snack Picker):
     uv venv ~/.venvs/snack-art --python 3.11 && VIRTUAL_ENV=~/.venvs/snack-art uv pip install mflux
 Raw generations go to tools/art/raw/ (not committed). Prompts live in prompts.json.
-After changing any art, bump VERSION in sw.js so phones drop their cached copies.
+After redrawing a picture the game already uses, save it under a new name (rename its key here and
+update the references), and bump VERSION in sw.js so phones drop their cached copies.
 """
 import json
 import os

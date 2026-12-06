@@ -244,7 +244,7 @@ button:disabled { cursor: default; opacity: 0.6; }
   right: 0;
   top: 0;
   height: calc(var(--counter-top) + 12px);
-  background: url("../art/wall.webp") center / cover no-repeat;
+  background: url("../art/bamboo-wall.webp") center / cover no-repeat;
 }
 /* A warm glow behind the drinks, as if the bar were lit from inside. */
 .wall::after {
