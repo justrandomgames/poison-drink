@@ -8,7 +8,8 @@
 1. Generate with FLUX.1-schnell (Apache-2.0) through mflux, 4-bit, 4 steps.
    (Poisoned drinks aren't generated here: tools/art/poison.py lays a generated fizz over the safe drink.)
 2. Cut out with Apple Vision (tools/art/cutout, compiled from cutout.swift), unless "cut" is false.
-3. Trim, fit and save WebP with transparency. "fill_holes" fills holes the cutout punched through a
+3. Trim, fit and save WebP with transparency. "retouch" boxes (in the output picture) are blurred, for
+   marks that look like lettering or a logo (the ukulele on the wall). Remeasure them after a reseed. "fill_holes" fills holes the cutout punched through a
    solid object (the canopy); never use it on the drinks, whose clear glass should stay see-through.
 
 Needs macOS 14+, Pillow, and mflux in ~/.venvs/snack-art (shared with Snack Picker):
@@ -23,7 +24,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from fill_holes import fill_holes
 
@@ -79,12 +80,29 @@ def fit(img, spec):
     return canvas
 
 
+def retouch(img, box, pad=10, radius=7):
+    """Blur one box ([left, top, right, bottom] in the output picture) into its surroundings,
+    with a feathered edge so no rectangle shows."""
+    x0, y0, x1, y1 = box
+    area = (max(0, x0 - pad), max(0, y0 - pad), min(img.width, x1 + pad), min(img.height, y1 + pad))
+    patch = img.crop(area)
+    blurred = patch.filter(ImageFilter.GaussianBlur(radius))
+    mask = Image.new("L", patch.size, 0)
+    mask.paste(255, (x0 - area[0], y0 - area[1], x1 - area[0], y1 - area[1]))
+    mask = mask.filter(ImageFilter.GaussianBlur(pad / 2))
+    patch.paste(blurred, (0, 0), mask)
+    img.paste(patch, area[:2])
+    return img
+
+
 def make(key, spec, styles, seed):
     raw = generate(key, spec, styles, seed)
     img = cut(raw) if spec.get("cut", True) else Image.open(raw).convert("RGB")
     img = fit(img, spec)
     if spec.get("fill_holes"):  # solid objects only; the drinks' clear glass should stay see-through
         img = fill_holes(img)
+    for box in spec.get("retouch", []):  # blur away marks that look like lettering or a logo
+        img = retouch(img, box)
     # Source pieces that the game doesn't load directly (the fizz overlay) stay in tools/art/.
     dst = (ROOT / "art" if spec.get("art", True) else HERE) / f"{key}.webp"
     dst.parent.mkdir(parents=True, exist_ok=True)

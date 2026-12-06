@@ -12,15 +12,15 @@ For the session that manages www.justrandomgames.com (`~/Desktop/Code/justrandom
 | **Designer and owner** | Arthur |
 | **Product lead** | Robert |
 | **Players** | 2, passing one phone |
-| **Plays in** | any browser, portrait; installs to the home screen; works offline after the first visit |
+| **Plays in** | any browser, with the phone held sideways; installs to the home screen; works offline after the first visit |
 | **A match** | 3 rounds, a few minutes |
 | **No** | ads, accounts, tracking, sound or downloads |
 
 ## What it is
 
-A pool flamingo sneaks up to a swim-up bar and poisons one of six tropical drinks while everyone has their eyes closed. Players take turns sipping. Whoever gets the poisoned drink loses the round ("Blech!"). It's pure luck and exactly 50/50, so a younger player and a grown-up are evenly matched.
+You're floating in the pool at a swim-up bar. Six identical tropical drinks sit on the counter. A pool flamingo sneaks up and poisons one of them right in front of you, then the drinks shuffle, fast. Players take turns sipping, trying to avoid the one they followed. Whoever gets the poisoned drink loses the round ("Blech!"). Sharp eyes help, but the shuffle is quick enough that a younger player and a grown-up are well matched.
 
-The look is glossy little resin miniatures that glow from inside, like a night-light: a pink-and-white striped umbrella, a pearly round bar, aqua pool water and a pink inflatable flamingo.
+The look is glossy little resin miniatures that glow from inside, like a night-light: a pink-and-white striped umbrella overhead, a bamboo bar with a surfboard and lanterns on the wall behind it, aqua pool water and a pink inflatable flamingo.
 
 ## The card
 
@@ -30,11 +30,13 @@ Match Snack Picker's card: four art tiles, title, two short sentences, pills, "P
 
 **Description:**
 
-> A sneaky flamingo poisoned one of the drinks. Take turns sipping, and don't get the poisoned one.
+> A sneaky flamingo poisons one drink, then shuffles them. Follow it, take turns sipping, and don't get the poisoned one.
 
 (Snack Picker's description is two lines; this is about the same length.)
 
 **Pills:** 2 players · One phone · Works offline
+
+(The game is played with the phone sideways. That doesn't need a pill; the game asks players to turn the phone.)
 
 **Art tiles** (all 360 × 360 WebP with transparency except the flamingo, which is 480 × 480; copy them into `assets/poison-drink/`):
 
@@ -42,8 +44,8 @@ Match Snack Picker's card: four art tiles, title, two short sentences, pills, "P
 |------|----------------------|-----|
 | 1 | `art/flamingo-float.webp` | The villain, and the game's face |
 | 2 | `art/drinks/pineapple.webp` | Reads as "tropical drink" at a glance |
-| 3 | `art/drinks/blue.webp` | Colour contrast with the pink |
-| 4 | `art/drinks/lime-poison.webp` | The payoff: the purple fizz says what the game is about |
+| 3 | `art/drinks/pineapple.webp` | All the drinks in a round look alike, so tiles 2–4 can be the same design |
+| 4 | `art/drinks/pineapple-poison.webp` | The payoff: the same drink with the purple fizz says what the game is about |
 
 All the art is AI-generated on Robert's Mac (FLUX.1-schnell, Apache-2.0), unbranded, and cleared for the public site. If the card needs one square image instead, use `icons/icon-512.png` (the flamingo on a pink-and-aqua gradient).
 
@@ -57,7 +59,7 @@ All the art is AI-generated on Robert's Mac (FLUX.1-schnell, Apache-2.0), unbran
 
 ## Longer copy, if a page or post ever needs it
 
-> **Poison Drink.** Six tropical drinks sit on a swim-up pool bar. Everybody closes their eyes and counts to five, and while you can't see, a sneaky pool flamingo paddles up and poisons one of them. Open your eyes, watch the drinks shuffle, then take turns sipping. Sip the poisoned one and it fizzes purple: blech, you lose the round. Best of three. Two players, one phone, no ads, no accounts, works offline.
+> **Poison Drink.** Six identical tropical drinks sit on a swim-up pool bar. A sneaky pool flamingo paddles up and poisons one of them while you watch, then the drinks shuffle, faster and faster. Keep your eye on it! Take turns sipping, and if you sip the poisoned one it fizzes purple: blech, you lose the round. Best of three. Two players, one phone, no ads, no accounts, works offline.
 
 ## For the registry
 

@@ -155,30 +155,6 @@
     "seed": 2003,
     "fill_holes": true
   },
-  "bar": {
-    "style": "scene",
-    "subject": "an empty round miniature bar counter top seen from slightly above, a wide flat elliptical disc of smooth pearly white resin with a thin polished chrome rim around the edge, completely empty with nothing on it, isolated on a plain dark navy background",
-    "w": 1024,
-    "h": 576,
-    "out": [
-      1125,
-      0
-    ],
-    "fill": 1.0,
-    "seed": 1010
-  },
-  "pool": {
-    "style": "scene",
-    "subject": "top-down full-frame texture of clear turquoise aqua resin pool water with gentle ripples, crackled ice-like texture and soft caustic light, glowing from below, no objects, no edges, seamless",
-    "w": 768,
-    "h": 1344,
-    "out": [
-      750,
-      1300
-    ],
-    "cut": false,
-    "seed": 1011
-  },
   "fizz": {
     "style": "fizz",
     "subject": "a wide frothy crown of bright glowing violet purple foam bubbling up and overflowing, big shiny round purple bubbles on top, thick purple foam drips running down from both sides, front view, wider than it is tall",
@@ -191,5 +167,61 @@
     "fill": 1.0,
     "art": false,
     "seed": 2001
+  },
+  "wall": {
+    "style": "scene",
+    "subject": "straight-on flat front view of the back wall of a cheerful tropical beach hut, the wall fills the whole picture edge to edge, woven bamboo wall with a fringe of dried palm thatch along the top, a pink surfboard leaning on the wall, a pink-and-white striped life ring hanging on a hook, a string of warm glowing round paper lanterns, two big starfish and a scallop shell pinned to the bamboo, a ukulele hanging on a peg, a potted palm on the floor, a glowing pink neon flamingo outline, warm cosy evening light, gentle soft focus",
+    "w": 1344,
+    "h": 768,
+    "out": [
+      1500,
+      860
+    ],
+    "cut": false,
+    "seed": 3005,
+    "retouch": [
+      [
+        792,
+        416,
+        830,
+        438
+      ],
+      [
+        772,
+        474,
+        840,
+        560
+      ],
+      [
+        772,
+        672,
+        832,
+        694
+      ]
+    ]
+  },
+  "counter": {
+    "style": "scene",
+    "subject": "straight-on front view at eye level of a long straight miniature tiki bar counter, a thick glossy pearly white resin countertop with a polished chrome edge, the front panel made of vertical honey-coloured bamboo poles with a thin pearly pink trim along the top, completely empty with nothing on it, the counter fills the whole width of the picture, isolated on a plain dark navy background",
+    "w": 1344,
+    "h": 512,
+    "out": [
+      1500,
+      0
+    ],
+    "fill": 1.0,
+    "seed": 3002
+  },
+  "water": {
+    "style": "scene",
+    "subject": "eye-level view across the surface of a swimming pool, seen from just above the water line, clear turquoise aqua water with gentle rippling waves and sparkling caustic highlights, glowing softly from below, full frame, no objects, no people, no pool edge",
+    "w": 1344,
+    "h": 576,
+    "out": [
+      1500,
+      640
+    ],
+    "cut": false,
+    "seed": 3003
   }
 }

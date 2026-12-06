@@ -1,71 +1,64 @@
-// Scene layout, portrait only: canopy on top, the bar with its 6 drinks (2 rows of 3) in the middle,
-// the pool at the bottom. The bar and drinks keep their size; on short screens the canopy and the
-// pool give up height instead. `sceneLayout` is pure so it can be tested; `fitScene` applies it.
+// Scene layout, landscape: you're in the pool, looking at a swim-up bar at eye level. From the top:
+// the striped umbrella canopy (the top bar sits on it), the bar's back wall, the six drinks in one row
+// standing on the counter, the counter's front, and the pool water where the flamingo floats.
+// The drinks keep their size; on short screens the canopy, counter and water give up height first.
+// `sceneLayout` is pure so it can be tested; `fitScene` applies it.
 
-export const COLS = 3;
-export const ROWS = 2;
+export const COUNT = 6;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-export const MIN_CANOPY = 44;
-export const MIN_POOL = 56;
-const CANOPY_ASPECT = 3.2; // the canopy art's width ÷ height, before cropping
-const BACK_SCALE = 0.9; // the back row sits further away, so it's drawn a little smaller
+export const MIN_CANOPY = 52; // room for the top bar, which sits on the canopy
+export const MIN_COUNTER = 40;
+export const MIN_WATER = 52;
+export const MAX_DRINK = 124;
+export const MIN_DRINK = 56;
+const SIDE = 12; // space between the screen's safe edge and the row of drinks
+const SINK = 0.05; // the drink art has a 5% margin under the glass; it sinks that far into the counter top
 
 /**
- * Sizes and positions for a scene `width` × `height` CSS pixels.
- * Returns the drink size, the three zone heights, and each slot's box (left, top, size) inside the
- * bar zone. Slots are numbered row by row: 0–2 the back row, 3–5 the front row.
+ * Sizes and positions for a scene `width` × `height` CSS pixels, with `inset` px of safe area on each
+ * side (the notch, in landscape). Returns the drink size, the zone edges (y), and each slot's box
+ * (left, top, size). Slots are numbered left to right.
  */
-export function sceneLayout(width, height) {
-  const barW = Math.min(width - 16, 440);
-  // Drinks: three across, at most 118px, and small enough that the canopy and pool keep their minimums.
-  const byWidth = (barW * 0.92) / COLS;
-  const byHeight = (height - MIN_CANOPY - MIN_POOL) / 2.3;
-  const drink = Math.floor(clamp(Math.min(byWidth, byHeight, 118), 44, 118));
+export function sceneLayout(width, height, inset = 0) {
+  const rowW = Math.max(0, width - 2 * (inset + SIDE));
+  const byWidth = (rowW / COUNT) * 0.94;
+  const byHeight = height - MIN_CANOPY - MIN_COUNTER - MIN_WATER - 8;
+  const drink = Math.floor(clamp(Math.min(byWidth, byHeight, MAX_DRINK), MIN_DRINK, MAX_DRINK));
 
-  const back = Math.round(drink * BACK_SCALE);
-  const backBase = back + 4; // bottom edge of the back row
-  const frontBase = backBase + Math.round(drink * 0.92); // the front row overlaps the back row by a sliver
-  // The bar top (an ellipse) spans from a little above the back row's base to below the front row's.
-  const ellipseTop = backBase - Math.round(drink * 0.42);
-  const ellipseH = frontBase + Math.round(drink * 0.32) - ellipseTop;
-  const barH = ellipseTop + ellipseH;
+  // Spare height goes to the canopy, the counter and the water, up to a natural size each; whatever is
+  // left shows more of the back wall between the canopy and the drinks.
+  let spare = Math.max(0, Math.round(height) - drink - MIN_CANOPY - MIN_COUNTER - MIN_WATER);
+  const grow = (min, natural) => { const add = Math.min(spare, Math.max(0, Math.round(natural) - min)); spare -= add; return min + add; };
+  const water = grow(MIN_WATER, height * 0.22);
+  const counter = grow(MIN_COUNTER, height * 0.17);
+  const canopy = grow(MIN_CANOPY, height * 0.2);
 
-  const xs = [0.19, 0.5, 0.81].map((f) => Math.round((width - barW) / 2 + barW * f));
-  const slots = [];
-  for (let row = 0; row < ROWS; row++) {
-    const size = row === 0 ? back : drink;
-    const base = row === 0 ? backBase : frontBase;
-    // Back row drinks spread a little less than the front row, for perspective.
-    const spread = row === 0 ? 0.9 : 1;
-    for (let col = 0; col < COLS; col++) {
-      const cx = width / 2 + (xs[col] - width / 2) * spread;
-      slots.push({ left: Math.round(cx - size / 2), top: base - size, size, row });
-    }
-  }
+  const counterTop = height - water - counter; // y of the counter's top edge, where the drinks stand
+  const waterTop = height - water;
+  const base = counterTop + Math.round(drink * SINK); // bottom edge of each drink's box
+  const rowLeft = (width - rowW) / 2;
+  const slots = Array.from({ length: COUNT }, (_, i) => {
+    const cx = rowLeft + (rowW * (i + 0.5)) / COUNT;
+    return { left: Math.round(cx - drink / 2), top: Math.round(base - drink), size: drink };
+  });
 
-  const rest = Math.max(0, height - barH);
-  const canopy = Math.round(clamp(rest * 0.38, MIN_CANOPY, width / CANOPY_ASPECT));
-  const pool = Math.max(rest - canopy, 0);
-  return {
-    drink, canopy, bar: barH, pool, slots,
-    ellipse: { left: Math.round((width - barW) / 2), top: ellipseTop, width: Math.round(barW), height: ellipseH },
-  };
+  return { drink, canopy: Math.round(canopy), counterTop: Math.round(counterTop), counter: Math.round(counter), waterTop: Math.round(waterTop), water: Math.round(water), rowTop: Math.round(base - drink), slots };
 }
 
-/** Measure the scene element, lay it out, and set CSS variables and slot positions. */
+/** Measure the scene element, lay it out, and set its CSS variables. */
 export function fitScene(scene) {
   const { width, height } = scene.getBoundingClientRect();
-  const L = sceneLayout(width, height);
+  // The scene's side padding is the notch's safe area (see .scene in styles.css), already in px here.
+  const inset = parseFloat(getComputedStyle(scene).paddingLeft) || 0;
+  const L = sceneLayout(width, height, inset);
   const s = scene.style;
   s.setProperty('--drink', `${L.drink}px`);
   s.setProperty('--canopy-h', `${L.canopy}px`);
-  s.setProperty('--bar-h', `${L.bar}px`);
-  s.setProperty('--pool-h', `${L.pool}px`);
-  s.setProperty('--ellipse-l', `${L.ellipse.left}px`);
-  s.setProperty('--ellipse-t', `${L.ellipse.top}px`);
-  s.setProperty('--ellipse-w', `${L.ellipse.width}px`);
-  s.setProperty('--ellipse-h', `${L.ellipse.height}px`);
+  s.setProperty('--counter-top', `${L.counterTop}px`);
+  s.setProperty('--counter-h', `${L.counter}px`);
+  s.setProperty('--water-top', `${L.waterTop}px`);
+  s.setProperty('--row-top', `${L.rowTop}px`);
   return L;
 }

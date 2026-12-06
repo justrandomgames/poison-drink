@@ -8,7 +8,7 @@
 // Code updates don't need a VERSION bump. Bump it only to throw away cached art (for example
 // after redrawing a drink); that makes every phone download all the art again.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `poison-drink-${VERSION}`;
 const CORE = [
   './',

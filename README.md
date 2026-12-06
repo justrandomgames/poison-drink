@@ -1,6 +1,6 @@
 # Poison Drink
 
-A two-player, pass-and-play luck game for one phone. An inflatable pool flamingo poisons one of six tropical drinks at a swim-up bar, the drinks shuffle, and you take turns sipping. Whoever sips the poisoned drink loses the round. Three rounds make a match.
+A two-player, pass-and-play game for one phone, held sideways. An inflatable pool flamingo poisons one of six identical tropical drinks at a swim-up bar while you watch, the drinks shuffle fast, and you take turns sipping, trying to avoid the one you followed. Whoever sips the poisoned drink loses the round. Three rounds make a match.
 
 Designed by Arthur, part of [Just Random Games](https://www.justrandomgames.com). Requirements are in [docs/PRD.md](docs/PRD.md).
 
@@ -21,8 +21,8 @@ npm test        # rules and layout tests (Node 20+)
 |------|------------|
 | `js/game.js` | Rules as pure functions: rounds, sipping, scoring |
 | `js/app.js` | Screens, input and animation |
-| `js/layout.js` | Scene sizing: canopy, bar with 2 rows of 3 drinks, pool |
-| `js/shuffle.js` | Animates a list of swaps (the shuffle), reusable for a bonus game |
+| `js/layout.js` | Scene sizing, landscape: canopy, back wall, one row of 6 drinks on the counter, water |
+| `js/shuffle.js` | Animates the shuffle exactly as the rules apply it, two swaps at a time |
 | `js/drinks.js` | The six drinks and the art file list |
 | `js/icons.js` | Grey player icons, generated from Phosphor Icons |
 | `js/effects.js` | Confetti and balloons |

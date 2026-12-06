@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DRINKS, ROUNDS, SHUFFLE_SWAPS, makeSwaps, applySwaps, newRound, startSipping, drinksLeft, sip, newMatch, recordRound,
-  upgradeMatch,
+  DRINKS, COUNT, ROUNDS, SHUFFLE_STEPS, makeSwaps, makeShuffle, applySwaps, follow, newRound, startSipping, drinksLeft, sip,
+  newMatch, recordRound, upgradeMatch,
 } from '../js/game.js';
 
 const players = [{ name: 'Arthur', icon: 'cat' }, { name: 'Robert', icon: 'dog' }];
@@ -21,7 +21,7 @@ function seeded(seed) {
 
 /** A round ready for sipping with the poison at a known position. */
 function roundWithPoison(poison, starter = 0) {
-  return { ...startSipping(newRound(seeded(1), DRINKS, starter)), poison };
+  return { ...startSipping(newRound(seeded(1), starter)), poison };
 }
 
 /** Sip every position in order, asserting each sip is safe. */
@@ -35,18 +35,44 @@ function sipSafely(round, positions) {
   return r;
 }
 
-test('a new round: the same six drinks, shuffled by the swap list, starting in the poisoning phase', () => {
-  const r = newRound(seeded(7), DRINKS, 1);
-  assert.deepEqual(r.from, DRINKS);
-  assert.deepEqual([...r.drinks].sort(), [...DRINKS].sort());
-  assert.deepEqual(r.drinks, applySwaps(DRINKS, r.shuffle));
-  assert.equal(r.shuffle.length, SHUFFLE_SWAPS);
+test('a new round: six drinks of one design, a visible poisoning, then the shuffle', () => {
+  const r = newRound(seeded(7), 1);
+  assert.ok(DRINKS.includes(r.design));
+  assert.equal(r.sipped.length, COUNT);
+  assert.equal(r.shuffle.length, SHUFFLE_STEPS);
+  assert.equal(r.poison, follow(r.poisonedAt, COUNT, r.shuffle), 'the poison is where the poisoned drink ends up');
   assert.equal(r.phase, 'poisoning');
   assert.equal(r.turn, 1);
   assert.equal(r.starter, 1);
   assert.deepEqual(r.sipped, [null, null, null, null, null, null]);
   assert.throws(() => sip(r, 0), /Not sipping/);
   assert.equal(startSipping(r).phase, 'sipping');
+});
+
+test('the shuffle: 14 steps of one or two swaps; two swaps in a step never share a drink', () => {
+  const rng = seeded(13);
+  let doubles = 0;
+  for (let n = 0; n < 500; n++) {
+    const steps = makeShuffle(rng, COUNT);
+    assert.equal(steps.length, SHUFFLE_STEPS);
+    steps.forEach((step, k) => {
+      assert.ok(step.length === 1 || step.length === 2);
+      if (k < 2) assert.equal(step.length, 1, 'it starts gently');
+      const all = step.flat();
+      assert.equal(new Set(all).size, all.length);
+      if (step.length === 2) doubles++;
+    });
+  }
+  assert.ok(doubles > 500 * 4, `double steps: ${doubles}`);
+});
+
+test('following a drink through the shuffle matches applying it to the whole row', () => {
+  const rng = seeded(17);
+  for (let n = 0; n < 500; n++) {
+    const steps = makeShuffle(rng, COUNT);
+    const row = applySwaps(['a', 'b', 'c', 'd', 'e', 'f'], steps);
+    for (let p = 0; p < COUNT; p++) assert.equal(row[follow(p, COUNT, steps)], 'abcdef'[p]);
+  }
 });
 
 test('every swap exchanges two different positions', () => {
@@ -59,7 +85,7 @@ test('every swap exchanges two different positions', () => {
 });
 
 test('an odd number of drinks is refused: it would tilt the odds against the first sipper', () => {
-  assert.throws(() => newRound(seeded(1), DRINKS.slice(0, 5), 0), /even/);
+  assert.throws(() => newRound(seeded(1), 0, null, 5), /even/);
 });
 
 test('a safe sip records the sipper and switches the turn', () => {
@@ -114,7 +140,7 @@ test('the last drink: after five safe sips, the sixth is the poisoned one, and t
 test('the poison is always a valid position, and never a sipped one while sipping goes on', () => {
   const rng = seeded(11);
   for (let n = 0; n < 2000; n++) {
-    let r = startSipping(newRound(rng, DRINKS, n % 2));
+    let r = startSipping(newRound(rng, n % 2));
     assert.ok(Number.isInteger(r.poison) && r.poison >= 0 && r.poison < DRINKS.length);
     while (r.phase === 'sipping') {
       assert.equal(r.sipped[r.poison], null);
@@ -143,12 +169,17 @@ test('the first sipper is random in round 1, then switches each round (A, B, A)'
   assert.deepEqual([...starters].sort(), [0, 1], 'both players start some matches');
 });
 
-test('the next round shuffles on from where the drinks ended', () => {
+test('each round picks a random design, never the same as the round before', () => {
   const rng = seeded(9);
-  let m = newMatch(rng, players);
-  const ended = m.round.drinks;
-  m = recordRound({ ...m, round: { ...m.round, phase: 'over', loser: 1 } }, rng);
-  assert.deepEqual(m.round.from, ended);
+  const seen = new Set();
+  for (let n = 0; n < 300; n++) {
+    let m = newMatch(rng, players);
+    seen.add(m.round.design);
+    const before = m.round.design;
+    m = recordRound({ ...m, round: { ...m.round, phase: 'over', loser: 1 } }, rng);
+    assert.notEqual(m.round.design, before);
+  }
+  assert.deepEqual([...seen].sort(), [...DRINKS].sort(), 'every design comes up');
 });
 
 test('a match is exactly 3 rounds, all played, with a running score and no ties', () => {
@@ -180,7 +211,7 @@ test('fairness: with random play the first sipper loses 50% of 100,000 rounds (Â
   const N = 100_000;
   let firstLoses = 0;
   for (let n = 0; n < N; n++) {
-    let r = startSipping(newRound(rng, DRINKS, 0));
+    let r = startSipping(newRound(rng, 0));
     while (r.phase === 'sipping') {
       const open = r.sipped.map((s, i) => (s === null ? i : -1)).filter((i) => i >= 0);
       r = sip(r, open[Math.floor(rng() * open.length)]).round;
@@ -191,12 +222,30 @@ test('fairness: with random play the first sipper loses 50% of 100,000 rounds (Â
   assert.ok(Math.abs(share - 0.5) < 0.01, `first sipper lost ${(share * 100).toFixed(2)}%`);
 });
 
-test('fairness: the poisoned position is uniform, whatever the shuffle', () => {
+test('fairness: the flamingo poisons any drink equally often, and it ends up anywhere equally often', () => {
   const rng = seeded(77);
-  const counts = Array(6).fill(0);
+  const start = Array(6).fill(0);
+  const end = Array(6).fill(0);
   const N = 60_000;
-  for (let n = 0; n < N; n++) counts[newRound(rng, DRINKS, 0).poison]++;
-  for (const c of counts) assert.ok(Math.abs(c / N - 1 / 6) < 0.01, counts.join(','));
+  for (let n = 0; n < N; n++) {
+    const r = newRound(rng, 0);
+    start[r.poisonedAt]++;
+    end[r.poison]++;
+  }
+  for (const c of [...start, ...end]) assert.ok(Math.abs(c / N - 1 / 6) < 0.01, `${start} | ${end}`);
+});
+
+test('known tilt: if both players follow the shuffle perfectly, the second sipper always gets the poison', () => {
+  // Logged in the PRD (2026-12-06). With 5 safe drinks the sips go 1st, 2nd, 1st, 2nd, 1st.
+  const rng = seeded(31);
+  for (let n = 0; n < 500; n++) {
+    let r = startSipping(newRound(rng, n % 2));
+    while (r.phase === 'sipping') {
+      const open = r.sipped.map((s, i) => (s === null && i !== r.poison ? i : -1)).filter((i) => i >= 0);
+      r = sip(r, open.length ? open[0] : r.poison).round;
+    }
+    assert.equal(r.loser, 1 - r.starter);
+  }
 });
 
 test('saved matches: a good one resumes as is, and a broken one is refused', () => {
@@ -204,7 +253,24 @@ test('saved matches: a good one resumes as is, and a broken one is refused', () 
   const saved = JSON.parse(JSON.stringify(m));
   assert.deepEqual(upgradeMatch(saved), m);
   assert.throws(() => upgradeMatch({ ...saved, round: { ...saved.round, poison: 9 } }));
-  assert.throws(() => upgradeMatch({ ...saved, round: { ...saved.round, drinks: ['cola'] } }));
+  assert.throws(() => upgradeMatch({ ...saved, round: { ...saved.round, design: 'cola' } }));
   assert.throws(() => upgradeMatch({ ...saved, round: { ...saved.round, sipped: [false, false, false, false, false, false].slice(1) } }));
   assert.throws(() => upgradeMatch({ players }));
+});
+
+test('saved matches from before 2026-12-06 (six different drinks) are upgraded, keeping the score', () => {
+  const old = {
+    players, score: [1, 0], history: [0], roundNumber: 2, stage: 'rounds', winner: null,
+    round: { from: DRINKS, drinks: [...DRINKS].reverse(), poison: 2, sipped: [1, null, null, null, null, null], starter: 1, turn: 0, shuffle: [[0, 1]], phase: 'sipping', loser: null },
+  };
+  const up = upgradeMatch(JSON.parse(JSON.stringify(old)), seeded(3));
+  assert.deepEqual(up.score, [1, 0]);
+  assert.equal(up.roundNumber, 2);
+  assert.equal(up.round.phase, 'poisoning', 'a round in progress starts again under the new rules');
+  assert.equal(up.round.starter, 1);
+
+  const over = upgradeMatch(JSON.parse(JSON.stringify({ ...old, round: { ...old.round, phase: 'over', loser: 0, sipped: [1, null, 0, null, null, null] } })));
+  assert.equal(over.round.phase, 'over');
+  assert.equal(over.round.loser, 0);
+  assert.equal(over.round.design, DRINKS[3]);
 });

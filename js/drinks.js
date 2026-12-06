@@ -17,7 +17,7 @@ export const FLAMINGO = {
   smug: 'art/flamingo-smug.webp',
 };
 
-export const SCENE_FILES = ['art/canopy.webp', 'art/bar.webp', 'art/pool.webp'];
+export const SCENE_FILES = ['art/canopy.webp', 'art/wall.webp', 'art/counter.webp', 'art/water.webp'];
 
 /** Every image the game shows, for preloading and the offline cache. */
 export const ALL_ART = [
