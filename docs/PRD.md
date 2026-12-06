@@ -1,6 +1,6 @@
 # Poison Drink: PRD
 
-**Game designer and owner:** Arthur · **Product lead:** Robert · **Status:** v1 in progress · **Last updated:** 2026-12-05
+**Game designer and owner:** Arthur · **Product lead:** Robert · **Status:** v1 in progress · **Last updated:** 2026-12-06
 
 Poison Drink is the second game in Just Random Games, after Snack Picker. Read this together with the "Just Random Games: frame for a new game" brief, which covers ownership, the stack, hosting, testing and the hand-off. This PRD covers only what is specific to this game. **(default)** marks a choice nobody made explicitly; change it if playtesting says so.
 
@@ -14,7 +14,7 @@ Poison Drink is the second game in Just Random Games, after Snack Picker. Read t
 
 ## 1. Overview
 
-Players sit at a swim-up pool bar with six tropical drinks. An inflatable pool flamingo paddles up, poisons one drink in a sparkly cloud that hides which one, and the drinks shuffle. Players then take turns sipping drinks, one at a time. Whoever sips the poisoned drink loses the round. Three rounds make a match.
+Players sit at a swim-up pool bar with six tropical drinks. An inflatable pool flamingo paddles up, poisons one drink while everybody closes their eyes, in a sparkly cloud that hides which one, and the drinks shuffle. Players then take turns sipping drinks, one at a time. Whoever sips the poisoned drink loses the round. Three rounds make a match.
 
 Each round is pure luck by design, and with an even number of drinks it's exactly 50/50.
 
@@ -63,7 +63,7 @@ Portrait only, laid out like the lamp from top to bottom:
 ### 5.1 Round flow
 
 1. **Round intro:** "Round 2 — Robert sips first."
-2. **The flamingo poisons a drink, and everyone watches:** "The flamingo is up to something…" The flamingo paddles up to the bar, leans over, and a sparkle cloud of poison covers the **whole** bar. Then the drinks visibly shuffle, and the flamingo floats back to the pool. Drinks can't be tapped until it's done. **The app never shows which drink was poisoned.** The shuffle is decoration only; the poisoned position is random. So watching tells you nothing, and nobody can track the poisoned drink through the shuffle.
+2. **Everybody closes their eyes, and the flamingo poisons a drink:** the screen goes dark and says "Everybody close your eyes! Count to five out loud. No peeking!", then counts 1 to 5, one a second. Counting out loud is the cue to open (there's no sound), and the screen says "Open your eyes!" at five. In the dark, the flamingo paddles up to the bar, leans over, and a sparkle cloud of poison covers the **whole** bar. Eyes open on the sparkling cloud; the drinks visibly shuffle as it clears, and the flamingo floats back to the pool. Drinks can't be tapped until it's done. **The app never shows which drink was poisoned.** The shuffle is decoration only; the poisoned position is random. So a peek tells you nothing, and nobody can track the poisoned drink through the shuffle.
 3. **Sipping:** the active player taps a drink.
    - **Safe:** a short sip animation (the glass tilts and the straw wiggles), then "Phew! Arthur's safe." The turn passes to the other player.
    - **Already sipped:** the message names whoever sipped it: "Arthur already sipped that one, try another." (or "Robert already sipped…" if the other player did). The player doesn't lose their turn.
@@ -221,12 +221,13 @@ recordRound(match, round) -> match         // updates the score, switches the st
 | 2026-12-05 | The lamp photos stay out of the repo | The repo is public, and the photos were taken inside a home |
 | 2026-12-05 | Poisoned drinks fizz purple | The `lime` drink is already green. Confirmed by Robert. |
 | 2026-12-05 | The player must still tap the last drink **(default)** | Drama |
-| 2026-12-05 | No eyes-closed step: everyone watches the flamingo poison the bar | With eyes closed, nobody could see the "Open your eyes!" prompt, and the flamingo's animation played to no one. Watching leaks nothing, because the cloud covers the whole bar and the poisoned position is random. Odds stay exactly 50/50. |
+| 2026-12-05 | ~~No eyes-closed step: everyone watches the flamingo poison the bar~~ (replaced 2026-12-06) | With eyes closed, nobody could see the "Open your eyes!" prompt, and the flamingo's animation played to no one. Watching leaks nothing, because the cloud covers the whole bar and the poisoned position is random. Odds stay exactly 50/50. |
 | 2026-12-05 | "Already sipped" names whoever sipped it; the round stores who sipped each drink | "Arthur already sipped that one" is wrong when Robert sipped it |
 | 2026-12-05 | The scene is three layers (canopy, bar, pool), not one picture | One picture can't line up with the drinks at both 812 and 548 tall |
 | 2026-12-05 | On short screens the canopy and pool shrink; the drinks keep their size | Fixes a contradiction in the first draft of section 4 |
 | 2026-12-05 | Poisoned images are the safe image with a generated purple fizz laid over the rim | Separately generated images wouldn't match, so the glass would change at the reveal. Image-to-image was tried first, but FLUX.1-schnell keeps the drink's colour from its first step, so the poison never showed. |
 | 2026-12-05 | The flamingo reacts only to the poisoned sip in v1 (smug pose), not to safe sips | Every extra pose is another round of art fixes |
+| 2026-12-06 | Everybody closes their eyes while the flamingo poisons: the screen goes dark, players count to five out loud, and "Open your eyes!" shows at five. Eyes open for the shuffle. | Arthur wants the close-your-eyes moment. Counting out loud fixes the cue problem from the 12-05 decision, and the dark screen makes peeking pointless. The odds don't change: the poison is picked independently of anything on screen, so it stays exactly 50/50. |
 
 ## 12. Open questions
 

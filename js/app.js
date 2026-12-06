@@ -168,7 +168,7 @@ function showRoundIntro() {
     player: p,
     kicker: roundLabel(),
     title: `${esc(nameOf(p))} sips first`,
-    text: "The flamingo's about to poison a drink. Don't sip it!",
+    text: "The flamingo's about to poison a drink. Get ready to close your eyes!",
     button: ready ? "Let's go" : 'Mixing the drinks…',
     action: 'go',
     disabled: !ready,
@@ -349,35 +349,79 @@ function sparkles(count, area, ms) {
   return Promise.all(out);
 }
 
+const CLOSED_EYE = `<svg class="eyes-icon" viewBox="0 0 120 60" aria-hidden="true">
+  <path d="M12 18 Q60 58 108 18" />
+  <path d="M30 34 L22 48 M48 41 L45 56 M72 41 L75 56 M90 34 L98 48" />
+</svg>`;
+const EYES_READ_MS = 1800; // time to read "close your eyes" before the count starts
+const EYES_COUNT = 5;
+
 /**
- * The flamingo paddles up, leans over, a sparkle cloud covers the whole bar, the drinks shuffle,
- * and the flamingo paddles home. Which drink got the poison is never shown: it's picked in
- * game.js, independently of this animation.
+ * Everyone closes their eyes and counts to five out loud; the screen goes dark too, so a peek shows
+ * nothing. The counting is the cue to open (there's no sound), and the screen says "Open your eyes!"
+ * at five. The count runs in real seconds, even with reduced motion, because it's paced to voices.
+ */
+function eyesClosed() {
+  const el = document.createElement('div');
+  el.className = 'eyes';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `${CLOSED_EYE}
+    <p class="eyes-title">Everybody close your eyes!</p>
+    <p class="eyes-text">Count to five out loud. No peeking!</p>
+    <p class="eyes-count" aria-hidden="true"></p>`;
+  app.querySelector('.screen').append(el);
+  const count = el.querySelector('.eyes-count');
+  const shut = wait(EYES_READ_MS);
+  const counted = (async () => {
+    await shut;
+    for (let n = 1; n <= EYES_COUNT; n++) {
+      count.textContent = n;
+      count.animate([{ transform: 'scale(1.4)', opacity: 0.4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+      await wait(1000);
+    }
+  })();
+  const open = async () => {
+    el.classList.add('open');
+    el.querySelector('.eyes-title').textContent = 'Open your eyes!';
+    count.textContent = '';
+    await wait(1100);
+    await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' }).finished;
+    el.remove();
+  };
+  return { shut, counted, open };
+}
+
+/**
+ * Everyone closes their eyes. In the dark, the flamingo paddles up, leans over, and a poison cloud
+ * covers the whole bar. Eyes open on the sparkling cloud; the drinks shuffle as it clears, and the
+ * flamingo paddles home. Which drink got the poison is never shown: it's picked in game.js,
+ * independently of this animation.
  */
 async function poisonSequence() {
   const r = match.round;
   const fl = app.querySelector('.flamingo');
   const cloud = app.querySelector('.cloud');
   lock(true);
-  await wait(speed(400));
+  const eyes = eyesClosed();
+  await eyes.shut;
   let spots = flamingoSpots();
   await paddle(fl, spots.home, spots.bar, 1100);
   fl.src = FLAMINGO.lean;
   await fl.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg) translateY(4%)' }, { transform: 'rotate(0)' }], { duration: speed(500) }).finished;
+  cloud.animate([{ opacity: 0 }, { opacity: 1 }], { duration: speed(400), fill: 'forwards' });
+  fl.src = FLAMINGO.float;
+  await eyes.counted;
 
   const sc = app.querySelector('.scene').getBoundingClientRect();
   const area = { left: 0, top: layout.canopy - 10, width: sc.width, height: layout.bar + 20 };
-  const fade = cloud.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.55 }, { opacity: 0.25 }], { duration: speed(1700), fill: 'forwards' });
-  const sparkling = sparkles(28, area, 1500);
-  await wait(speed(1300));
+  await eyes.open();
 
-  // The drinks shuffle where everyone can see, while the last of the cloud clears.
-  fl.src = FLAMINGO.float;
-  const shuffled = animateSwaps(slotEls, layout.slots, r.shuffle, { stepMs: speed(300), place: placeDrink });
-  slotEls = await shuffled;
+  // The drinks shuffle where everyone can see, while the cloud clears.
+  const fade = cloud.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: speed(2200), fill: 'forwards' });
+  const sparkling = sparkles(28, area, 1500);
+  slotEls = await animateSwaps(slotEls, layout.slots, r.shuffle, { stepMs: speed(300), place: placeDrink });
   slotEls.forEach((el, pos) => { el.dataset.pos = pos; });
   await Promise.all([fade.finished, sparkling]);
-  cloud.animate([{ opacity: 0.25 }, { opacity: 0 }], { duration: speed(300), fill: 'forwards' });
 
   spots = flamingoSpots();
   await paddle(fl, spots.bar, spots.home, 900);
