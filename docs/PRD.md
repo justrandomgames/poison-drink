@@ -120,7 +120,7 @@ Every rule change gets checked against these numbers before it's built.
 |-------|-------|-------|
 | Scene | `art/canopy.webp`, `art/bar.webp`, `art/pool.webp` | Three layers instead of one picture, so the canopy and pool can be cropped to fit short screens while the bar (with the drinks on it) keeps its size. No drinks and no flamingo in any of them. |
 | Drinks | `art/drinks/<id>.webp` × 6 | Cutouts |
-| Poisoned drinks | `art/drinks/<id>-poison.webp` × 6 | Generated from each safe drink's image (image-to-image), so the glass stays the same and only the fizz changes at the reveal. Not tinted with a colour filter, which looks fake on photos. If image-to-image can't keep the glass, fall back to a separately generated purple-fizz cutout laid over the safe drink. |
+| Poisoned drinks | `art/drinks/<id>-poison.webp` × 6 | A generated glowing purple-fizz cutout laid over each safe drink's rim (`tools/art/poison.py`), so the glass at the reveal is exactly the one the players saw. Not tinted with a colour filter, which looks fake on photos. |
 | Flamingo | `art/flamingo-float.webp`, `art/flamingo-lean.webp`, `art/flamingo-smug.webp` | Inflatable pool flamingo: floating, leaning over the bar, and smug (shown when someone gets the poisoned drink) |
 | App icons | SVG, 192, 512, 180 | The flamingo, or a drink with an umbrella |
 
@@ -225,7 +225,7 @@ recordRound(match, round) -> match         // updates the score, switches the st
 | 2026-12-05 | "Already sipped" names whoever sipped it; the round stores who sipped each drink | "Arthur already sipped that one" is wrong when Robert sipped it |
 | 2026-12-05 | The scene is three layers (canopy, bar, pool), not one picture | One picture can't line up with the drinks at both 812 and 548 tall |
 | 2026-12-05 | On short screens the canopy and pool shrink; the drinks keep their size | Fixes a contradiction in the first draft of section 4 |
-| 2026-12-05 | Poisoned images are made from each safe image (image-to-image) | Separately generated images wouldn't match, so the glass would change at the reveal |
+| 2026-12-05 | Poisoned images are the safe image with a generated purple fizz laid over the rim | Separately generated images wouldn't match, so the glass would change at the reveal. Image-to-image was tried first, but FLUX.1-schnell keeps the drink's colour from its first step, so the poison never showed. |
 | 2026-12-05 | The flamingo reacts only to the poisoned sip in v1 (smug pose), not to safe sips | Every extra pose is another round of art fixes |
 
 ## 12. Open questions

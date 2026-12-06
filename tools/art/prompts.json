@@ -1,8 +1,8 @@
 {
   "_style": {
     "miniature": "photorealistic product photo of a glossy pearlescent resin miniature {subject}, softly illuminated from within like a decorative night light, warm glow shining through the clear glass, three-quarter view from slightly above, centered with space around it, isolated on a plain seamless pale aqua background, soft diffused studio light, subtle contact shadow, sharp detail, 100mm macro lens, no text, no logos, no letters",
-    "poison": "photorealistic product photo of the same glossy resin miniature {subject}, now overflowing with bubbling glowing bright purple fizz and violet foam spilling over the rim and dripping down the glass, purple bubbles popping, magical purple glow, same glass, same angle, plain seamless pale aqua background, no text, no logos",
-    "scene": "{subject}, glossy pearlescent resin miniature diorama style, softly illuminated from within like a decorative night light, photorealistic, sharp detail, no text, no logos, no letters"
+    "scene": "{subject}, glossy pearlescent resin miniature diorama style, softly illuminated from within like a decorative night light, photorealistic, sharp detail, no text, no logos, no letters",
+    "fizz": "{subject}, photorealistic, glossy, glowing brightly from within like a night light, isolated and centered on a plain seamless pale aqua background, soft studio light, sharp detail, no glass, no cup, no text, no logos"
   },
   "drinks/pineapple": {
     "style": "miniature",
@@ -13,7 +13,13 @@
       360,
       360
     ],
-    "fill": 0.9
+    "fill": 0.9,
+    "rim": [
+      182,
+      118,
+      120
+    ],
+    "seed": 1000
   },
   "drinks/lime": {
     "style": "miniature",
@@ -24,7 +30,13 @@
       360,
       360
     ],
-    "fill": 0.9
+    "fill": 0.9,
+    "rim": [
+      173,
+      58,
+      165
+    ],
+    "seed": 2002
   },
   "drinks/pink": {
     "style": "miniature",
@@ -35,7 +47,13 @@
       360,
       360
     ],
-    "fill": 0.9
+    "fill": 0.9,
+    "rim": [
+      170,
+      52,
+      125
+    ],
+    "seed": 1002
   },
   "drinks/blue": {
     "style": "miniature",
@@ -46,7 +64,13 @@
       360,
       360
     ],
-    "fill": 0.9
+    "fill": 0.9,
+    "rim": [
+      179,
+      94,
+      160
+    ],
+    "seed": 1003
   },
   "drinks/coconut": {
     "style": "miniature",
@@ -57,7 +81,13 @@
       360,
       360
     ],
-    "fill": 0.9
+    "fill": 0.9,
+    "rim": [
+      179,
+      150,
+      140
+    ],
+    "seed": 1004
   },
   "drinks/sunset": {
     "style": "miniature",
@@ -68,73 +98,13 @@
       360,
       360
     ],
-    "fill": 0.9
-  },
-  "drinks/pineapple-poison": {
-    "style": "poison",
-    "from": "drinks/pineapple",
-    "strength": 0.45,
-    "subject": "pineapple cup drink with pink straw and umbrella",
-    "out": [
-      360,
-      360
+    "fill": 0.9,
+    "rim": [
+      179,
+      54,
+      145
     ],
-    "fill": 0.9
-  },
-  "drinks/lime-poison": {
-    "style": "poison",
-    "from": "drinks/lime",
-    "strength": 0.45,
-    "subject": "margarita glass with sugared rim",
-    "out": [
-      360,
-      360
-    ],
-    "fill": 0.9
-  },
-  "drinks/pink-poison": {
-    "style": "poison",
-    "from": "drinks/pink",
-    "strength": 0.45,
-    "subject": "hurricane glass with lemon wheel",
-    "out": [
-      360,
-      360
-    ],
-    "fill": 0.9
-  },
-  "drinks/blue-poison": {
-    "style": "poison",
-    "from": "drinks/blue",
-    "strength": 0.45,
-    "subject": "coupe glass with cherry",
-    "out": [
-      360,
-      360
-    ],
-    "fill": 0.9
-  },
-  "drinks/coconut-poison": {
-    "style": "poison",
-    "from": "drinks/coconut",
-    "strength": 0.45,
-    "subject": "coconut cup drink with paper umbrella",
-    "out": [
-      360,
-      360
-    ],
-    "fill": 0.9
-  },
-  "drinks/sunset-poison": {
-    "style": "poison",
-    "from": "drinks/sunset",
-    "strength": 0.45,
-    "subject": "highball glass with orange slice",
-    "out": [
-      360,
-      360
-    ],
-    "fill": 0.9
+    "seed": 1005
   },
   "flamingo-float": {
     "style": "miniature",
@@ -145,7 +115,8 @@
       480,
       480
     ],
-    "fill": 0.92
+    "fill": 0.92,
+    "seed": 1006
   },
   "flamingo-lean": {
     "style": "miniature",
@@ -156,7 +127,8 @@
       480,
       480
     ],
-    "fill": 0.92
+    "fill": 0.92,
+    "seed": 1007
   },
   "flamingo-smug": {
     "style": "miniature",
@@ -167,18 +139,21 @@
       480,
       480
     ],
-    "fill": 0.92
+    "fill": 0.92,
+    "seed": 1008
   },
   "canopy": {
     "style": "scene",
-    "subject": "front view of a wide scalloped cafe awning canopy edge, alternating rounded vertical panels of glossy pearly pink and pearly white, each panel ending in a rounded scallop at the bottom, shiny plastic, filling the full width, isolated on a plain dark navy background",
+    "subject": "close-up front view of the scalloped lower edge of a striped beach umbrella canopy, alternating wide vertical glossy panels of pearly bubblegum pink and pearly white, each panel ending in one rounded scallop at the bottom, smooth shiny plastic, the stripes fill the whole width of the picture, isolated on a plain dark navy background",
     "w": 1024,
     "h": 512,
     "out": [
       1125,
       0
     ],
-    "fill": 1.0
+    "fill": 1.0,
+    "seed": 2003,
+    "fill_holes": true
   },
   "bar": {
     "style": "scene",
@@ -189,7 +164,8 @@
       1125,
       0
     ],
-    "fill": 1.0
+    "fill": 1.0,
+    "seed": 1010
   },
   "pool": {
     "style": "scene",
@@ -200,6 +176,20 @@
       750,
       1300
     ],
-    "cut": false
+    "cut": false,
+    "seed": 1011
+  },
+  "fizz": {
+    "style": "fizz",
+    "subject": "a wide frothy crown of bright glowing violet purple foam bubbling up and overflowing, big shiny round purple bubbles on top, thick purple foam drips running down from both sides, front view, wider than it is tall",
+    "w": 1024,
+    "h": 640,
+    "out": [
+      600,
+      0
+    ],
+    "fill": 1.0,
+    "art": false,
+    "seed": 2001
   }
 }

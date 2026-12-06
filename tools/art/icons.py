@@ -31,8 +31,9 @@ def icon(size: int, rounded: bool) -> Image.Image:
     bg.alpha_composite(glow.filter(ImageFilter.GaussianBlur(size * 0.08)))
     fl = Image.open(ROOT / "art/flamingo-float.webp").convert("RGBA")
     fl = fl.crop(fl.getchannel("A").getbbox())
-    fl.thumbnail((int(size * 0.8), int(size * 0.8)), Image.LANCZOS)
-    bg.alpha_composite(fl, ((size - fl.width) // 2, int(size * 0.92) - fl.height))
+    scale = min(size * 0.86 / fl.width, size * 0.8 / fl.height)  # fill most of the icon, enlarging if needed
+    fl = fl.resize((round(fl.width * scale), round(fl.height * scale)), Image.LANCZOS)
+    bg.alpha_composite(fl, ((size - fl.width) // 2, int(size * 0.93) - fl.height))
     if rounded:
         mask = Image.new("L", (size, size), 0)
         ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=int(size * 0.22), fill=255)

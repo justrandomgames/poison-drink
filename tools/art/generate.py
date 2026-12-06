@@ -1,13 +1,15 @@
 """Make Poison Drink's photo-realistic art on this Mac. Nothing is uploaded.
 
-    python3 tools/art/generate.py                   # every image missing from art/
-    python3 tools/art/generate.py drinks/lime 7     # redo one image with seed 7 (try others until it looks right)
-    python3 tools/art/generate.py drinks/lime-poison 7 0.5   # redo a poisoned drink, with image strength 0.5
+    python3 tools/art/generate.py                   # every image that's missing
+    python3 tools/art/generate.py drinks/lime       # redo one image with its seed from prompts.json
+    python3 tools/art/generate.py drinks/lime 7     # try seed 7 (keep trying until it looks right, then
+                                                    # record the seed in prompts.json)
 
 1. Generate with FLUX.1-schnell (Apache-2.0) through mflux, 4-bit, 4 steps.
-   Poisoned drinks are image-to-image from their safe drink's raw photo, so the glass matches.
+   (Poisoned drinks aren't generated here: tools/art/poison.py lays a generated fizz over the safe drink.)
 2. Cut out with Apple Vision (tools/art/cutout, compiled from cutout.swift), unless "cut" is false.
-3. Trim, fit and save WebP with transparency.
+3. Trim, fit and save WebP with transparency. "fill_holes" fills holes the cutout punched through a
+   solid object (the canopy); never use it on the drinks, whose clear glass should stay see-through.
 
 Needs macOS 14+, Pillow, and mflux in ~/.venvs/snack-art (shared with Snack Picker):
     uv venv ~/.venvs/snack-art --python 3.11 && VIRTUAL_ENV=~/.venvs/snack-art uv pip install mflux
@@ -23,6 +25,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from fill_holes import fill_holes
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 MFLUX = os.environ.get("MFLUX", str(Path.home() / ".venvs/snack-art/bin/mflux-generate"))
@@ -30,20 +34,13 @@ MODEL = ["--model", "dhairyashil/FLUX.1-schnell-mflux-4bit", "--base-model", "sc
 CUTOUT = HERE / "cutout"
 
 
-def generate(key, spec, styles, seed, strength=None):
+def generate(key, spec, styles, seed):
     raw = HERE / "raw" / f"{key}.png"
     raw.parent.mkdir(parents=True, exist_ok=True)
+    raw.unlink(missing_ok=True)  # mflux won't overwrite: it would write name_1.png instead
     prompt = styles[spec["style"]].format(subject=spec["subject"])
-    cmd = [MFLUX, *MODEL, "--seed", str(seed), "--prompt", prompt, "--output", str(raw)]
-    if "from" in spec:
-        src = HERE / "raw" / f"{spec['from']}.png"
-        if not src.exists():
-            sys.exit(f"{key}: generate {spec['from']} first")
-        w, h = Image.open(src).size
-        cmd += ["--image-path", str(src), "--image-strength", str(strength or spec["strength"]),
-                "--width", str(w), "--height", str(h)]
-    else:
-        cmd += ["--width", str(spec["w"]), "--height", str(spec["h"])]
+    cmd = [MFLUX, *MODEL, "--seed", str(seed), "--prompt", prompt, "--output", str(raw),
+           "--width", str(spec["w"]), "--height", str(spec["h"])]
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0 or not raw.exists():
         sys.exit(f"{key}: mflux failed\n{res.stderr[-2000:]}")
@@ -82,11 +79,14 @@ def fit(img, spec):
     return canvas
 
 
-def make(key, spec, styles, seed, strength=None):
-    raw = generate(key, spec, styles, seed, strength)
+def make(key, spec, styles, seed):
+    raw = generate(key, spec, styles, seed)
     img = cut(raw) if spec.get("cut", True) else Image.open(raw).convert("RGB")
     img = fit(img, spec)
-    dst = ROOT / "art" / f"{key}.webp"
+    if spec.get("fill_holes"):  # solid objects only; the drinks' clear glass should stay see-through
+        img = fill_holes(img)
+    # Source pieces that the game doesn't load directly (the fizz overlay) stay in tools/art/.
+    dst = (ROOT / "art" if spec.get("art", True) else HERE) / f"{key}.webp"
     dst.parent.mkdir(parents=True, exist_ok=True)
     img.save(dst, "WEBP", quality=80 if spec.get("cut", True) else 72, method=6, exact=False)
     print(f"{key}: seed {seed}, {img.width}x{img.height}, {dst.stat().st_size // 1024} KB", flush=True)
@@ -99,14 +99,12 @@ def main():
     styles = specs.pop("_style")
     if len(sys.argv) > 1:
         key = sys.argv[1]
-        seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1000
-        strength = float(sys.argv[3]) if len(sys.argv) > 3 else None
-        make(key, specs[key], styles, seed, strength)
+        seed = int(sys.argv[2]) if len(sys.argv) > 2 else specs[key]["seed"]
+        make(key, specs[key], styles, seed)
         return
-    # Safe drinks before their poisoned versions, which are made from them.
-    for i, (key, spec) in enumerate(sorted(specs.items(), key=lambda kv: "from" in kv[1])):
-        if not (ROOT / "art" / f"{key}.webp").exists():
-            make(key, spec, styles, 1000 + i)
+    for key, spec in specs.items():
+        if not ((ROOT / "art" if spec.get("art", True) else HERE) / f"{key}.webp").exists():
+            make(key, spec, styles, spec["seed"])
 
 
 if __name__ == "__main__":
