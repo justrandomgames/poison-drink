@@ -10,7 +10,7 @@
 // Art is fetched with `cache: 'no-cache'` too when it goes into the cache, so the browser's own
 // 10-minute copy of an older picture can't end up in a new cache.
 
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = `poison-drink-${VERSION}`;
 const CORE = [
   './',

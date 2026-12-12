@@ -1,7 +1,7 @@
 """Make the poisoned drinks: lay the generated purple fizz (tools/art/fizz.webp) over each safe
 drink's rim, so the glass at the reveal is exactly the glass the players saw.
 
-    python3 tools/art/poison.py            # all six
+    python3 tools/art/poison.py            # all twelve
     python3 tools/art/poison.py lime       # one
 
 Each drink's rim is in prompts.json as "rim": [centre x, rim y, rim width], in the 360 px art.
@@ -58,7 +58,7 @@ def composite(base, img, left, top):
 
 def main():
     specs = json.loads((HERE / "prompts.json").read_text())
-    ids = sys.argv[1:] or [k.split("/")[1] for k in specs if k.startswith("drinks/")]
+    ids = sys.argv[1:] or [k.split("/")[1] for k in specs if k.startswith("drinks/") and not k.endswith("-empty")]
     for drink_id in ids:
         poison(drink_id, specs[f"drinks/{drink_id}"]["rim"])
 

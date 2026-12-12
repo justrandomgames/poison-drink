@@ -155,6 +155,30 @@
     "seed": 2003,
     "fill_holes": true
   },
+  "bar": {
+    "style": "scene",
+    "subject": "an empty round miniature bar counter top seen from slightly above, a wide flat elliptical disc of smooth pearly white resin with a thin polished chrome rim around the edge, completely empty with nothing on it, isolated on a plain dark navy background",
+    "w": 1024,
+    "h": 576,
+    "out": [
+      1125,
+      0
+    ],
+    "fill": 1.0,
+    "seed": 1010
+  },
+  "pool": {
+    "style": "scene",
+    "subject": "top-down full-frame texture of clear turquoise aqua resin pool water with gentle ripples, crackled ice-like texture and soft caustic light, glowing from below, no objects, no edges, seamless",
+    "w": 768,
+    "h": 1344,
+    "out": [
+      750,
+      1300
+    ],
+    "cut": false,
+    "seed": 1011
+  },
   "fizz": {
     "style": "fizz",
     "subject": "a wide frothy crown of bright glowing violet purple foam bubbling up and overflowing, big shiny round purple bubbles on top, thick purple foam drips running down from both sides, front view, wider than it is tall",
@@ -168,40 +192,250 @@
     "art": false,
     "seed": 2001
   },
-  "bamboo-wall": {
-    "style": "scene",
-    "subject": "straight-on flat front view of a plain wall made of vertical honey-coloured bamboo poles side by side, the bamboo fills the whole picture edge to edge, evenly spaced poles with small joints, warm cosy evening light glowing between the poles, gentle soft focus",
-    "w": 1344,
+  "drinks/watermelon": {
+    "style": "miniature",
+    "w": 768,
     "h": 768,
     "out": [
-      1500,
-      860
+      360,
+      360
     ],
-    "cut": false,
-    "seed": 3006
+    "fill": 0.9,
+    "subject": "tropical drink served in a small hollowed-out round watermelon cup, green striped rind and bright red juicy watermelon inside, a lime green bendy straw and a small watermelon wedge on the rim",
+    "seed": 1100,
+    "rim": [
+      207,
+      130,
+      135
+    ]
   },
-  "counter": {
-    "style": "scene",
-    "subject": "straight-on front view at eye level of a long straight miniature tiki bar counter, a thick glossy pearly white resin countertop with a polished chrome edge, the front panel made of vertical honey-coloured bamboo poles with a thin pearly pink trim along the top, completely empty with nothing on it, the counter fills the whole width of the picture, isolated on a plain dark navy background",
-    "w": 1344,
-    "h": 512,
+  "drinks/strawberry": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
     "out": [
-      1500,
-      0
+      360,
+      360
     ],
-    "fill": 1.0,
-    "seed": 3002
+    "fill": 0.9,
+    "subject": "frosty bright red strawberry smoothie in a tall clear tulip-shaped glass, topped with a swirl of white whipped cream and a whole red strawberry, a red-and-white striped straw",
+    "seed": 1101,
+    "rim": [
+      197,
+      98,
+      108
+    ]
   },
-  "water": {
-    "style": "scene",
-    "subject": "eye-level view across the surface of a swimming pool, seen from just above the water line, clear turquoise aqua water with gentle rippling waves and sparkling caustic highlights, glowing softly from below, full frame, no objects, no people, no pool edge",
-    "w": 1344,
-    "h": 576,
+  "drinks/rainbow": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
     "out": [
-      1500,
-      640
+      360,
+      360
     ],
-    "cut": false,
-    "seed": 3003
+    "fill": 0.9,
+    "subject": "layered rainbow drink in a tall clear glass mug with a handle, distinct stripes of red, orange, yellow, green and light blue from bottom to top, a slice of orange on the rim",
+    "seed": 1102,
+    "rim": [
+      149,
+      72,
+      114
+    ]
+  },
+  "drinks/tea": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "amber iced tea in a short wide clear tumbler full of clear ice cubes, with a yellow lemon wheel on the rim and a sprig of green mint",
+    "seed": 1103,
+    "rim": [
+      185,
+      92,
+      175
+    ]
+  },
+  "drinks/cream": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "creamy white frozen coconut cream drink in a clear round goblet on a short stem, topped with a bright red cherry, a yellow pineapple wedge on the rim",
+    "seed": 1104,
+    "rim": [
+      205,
+      100,
+      138
+    ]
+  },
+  "drinks/orange": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "tropical drink served in a hollowed-out half of a big bright orange, filled with orange juice, a pink striped bendy straw and an orange slice on the rim",
+    "seed": 1105,
+    "rim": [
+      135,
+      88,
+      170
+    ]
+  },
+  "drinks/pineapple-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty see-through clear glass tumbler on a short foot, the glass moulded in a golden pineapple diamond pattern, nothing inside, a pink bendy straw and a small pink paper cocktail umbrella resting in the empty glass",
+    "seed": 1010
+  },
+  "drinks/lime-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty clear stemmed margarita glass with a white sugared rim and a green lime wedge on the rim, no drink in the glass",
+    "seed": 2002
+  },
+  "drinks/pink-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty clear curvy hurricane glass on a short stem with a yellow lemon wheel on the rim, a little pink foam left at the bottom, no drink",
+    "seed": 1002
+  },
+  "drinks/blue-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty clear wide shallow coupe glass on a thin stem with one red cherry at the bottom, no drink",
+    "seed": 1003
+  },
+  "drinks/coconut-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "empty halved brown hairy coconut shell cup standing upright, seen from above so the hollow inside is clearly visible, dry plain white coconut flesh inside with nothing in it, one striped straw lying across the rim, no umbrella, no candle",
+    "seed": 1014
+  },
+  "drinks/sunset-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty tall clear highball glass with an orange slice on the rim and a few orange drops at the bottom, no drink",
+    "seed": 1005
+  },
+  "drinks/watermelon-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty see-through round clear glass cup painted with green watermelon stripes on the outside, nothing inside, a lime green bendy straw resting in it and a small watermelon wedge on the rim",
+    "seed": 1110
+  },
+  "drinks/strawberry-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty tall clear tulip-shaped glass with a little leftover pink froth at the bottom and a red-and-white striped straw, no drink",
+    "seed": 1101
+  },
+  "drinks/rainbow-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty tall clear glass mug with a handle, a few colourful drops at the bottom, a slice of orange on the rim, no drink",
+    "seed": 1102
+  },
+  "drinks/tea-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "empty short wide clear tumbler with a few small melting ice cubes at the bottom and a yellow lemon wheel, no drink",
+    "seed": 1103
+  },
+  "drinks/cream-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty transparent clear round goblet on a short stem, clean see-through glass with nothing inside, a bright red cherry lying at the bottom of the empty glass",
+    "seed": 1104
+  },
+  "drinks/orange-empty": {
+    "style": "miniature",
+    "w": 768,
+    "h": 768,
+    "out": [
+      360,
+      360
+    ],
+    "fill": 0.9,
+    "subject": "completely empty see-through clear rounded glass tumbler with a few drops of orange juice at the bottom, nothing else inside, an orange slice on the rim and a pink striped bendy straw",
+    "seed": 1105
   }
 }

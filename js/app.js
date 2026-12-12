@@ -2,7 +2,7 @@
 
 import { ICONS, ICON_NAMES, RANDOM_GLYPH } from './icons.js';
 import { DRINK_NAMES, FLAMINGO, ALL_ART, SCENE_FILES, drinkSrc } from './drinks.js';
-import { ROUNDS, other, newMatch, startSipping, drinksLeft, drinksNow, sip, recordRound, upgradeMatch } from './game.js';
+import { ROUNDS, other, newMatch, startSipping, drinksLeft, sip, recordRound, upgradeMatch } from './game.js';
 import { fitScene } from './layout.js';
 import { animateSwaps } from './shuffle.js';
 import { celebrate, stopEffects } from './effects.js';
@@ -97,7 +97,7 @@ function showSetup() {
   setScreen(`
     <div class="screen setup">
       <h1 class="title"><span class="t-pink">Poison</span> <span class="t-purple">Drink</span></h1>
-      <p class="subtitle">Watch the flamingo poison a drink, follow it through the shuffle, and don't sip it!</p>
+      <p class="subtitle">The flamingo poisoned one drink. Take turns sipping. Don't get it!</p>
       <div class="players">${panel(0)}${panel(1)}</div>
       <div class="setup-footer"><button class="btn btn-green" data-action="start">Start</button></div>
     </div>`);
@@ -168,7 +168,7 @@ function showRoundIntro() {
     player: p,
     kicker: roundLabel(),
     title: `${esc(nameOf(p))} sips first`,
-    text: "Watch the flamingo poison a drink, then follow it through the shuffle!",
+    text: "The flamingo's about to poison a drink. Get ready to close your eyes!",
     button: ready ? "Let's go" : 'Mixing the drinks…',
     action: 'go',
     disabled: !ready,
@@ -198,7 +198,7 @@ function showResumeCover() {
 // ---------- Top bar ----------
 function bannerHtml() {
   const r = match.round;
-  if (r.phase === 'poisoning') return `<div class="banner">${bannerNote ?? 'Watch the flamingo…'}</div>`;
+  if (r.phase === 'poisoning') return '<div class="banner">The flamingo is up to something…</div>';
   if (r.phase === 'over') return `<div class="banner p${r.loser}">${esc(nameOf(r.loser))} got the poisoned drink!</div>`;
   const last = drinksLeft(r) === 1 ? ' Only one drink left… gulp.' : '';
   return `<div class="banner p${r.turn}">${esc(nameOf(r.turn))}'s turn.${last}</div>`;
@@ -235,31 +235,30 @@ function updateHud() {
 }
 
 // ---------- The scene ----------
-function drinkButton(pos, id) {
-  const r = match.round;
-  const sipped = r.sipped[pos] !== null;
-  const where = `${pos < 6 ? 'back' : 'front'} row, ${(pos % 6) + 1} from the left`;
-  // Only the .hit area inside takes taps: the picture's see-through margins overlap the neighbours'.
+/** A drink on the bar. A sipped one shows its empty glass. Only the glass (.hit) takes taps. */
+function drinkButton(id, pos) {
+  const sipped = match.round.sipped[pos] !== null;
   return `<button class="drink${sipped ? ' sipped' : ''}" data-action="drink" data-id="${id}" data-pos="${pos}"
-      aria-label="${esc(DRINK_NAMES[id])}, ${sipped ? `sipped by ${esc(nameOf(r.sipped[pos]))}` : where}">
-      <img src="${drinkSrc(id)}" alt="" draggable="false"><span class="hit"></span></button>`;
+      aria-label="${esc(DRINK_NAMES[id])}${sipped ? ', empty' : ''}">
+      <img src="${drinkSrc(id, sipped ? 'empty' : '')}" alt="" draggable="false"><span class="hit"></span></button>`;
 }
 
-/** Draw the game screen: the bar, with the round's twelve drinks in two tiers. */
-function showGame() {
+/**
+ * Draw the game screen. With `order` the drinks stand in that order (the order before the shuffle,
+ * while the flamingo is about to poison them); otherwise in the round's order.
+ */
+function showGame(order = match.round.drinks) {
   setScreen(`
     <div class="screen game">
-      <div class="scene ${artReady ? '' : 'loading'}">
-        <div class="wall"></div>
-        <div class="pole"></div>
-        <div class="shelf"></div>
-        <div class="canopy"></div>
-        <div class="counter"></div>
-        <div class="water"></div>
-        <img class="flamingo" src="${FLAMINGO.float}" alt="" draggable="false">
-        ${drinksNow(match.round).map((id, pos) => drinkButton(pos, id)).join('')}
-      </div>
       <header class="hud">${hudHtml()}</header>
+      <div class="scene ${artReady ? '' : 'loading'}">
+        <div class="canopy"></div>
+        <div class="pole"></div>
+        <div class="bar"><div class="bar-top"></div>${order.map(drinkButton).join('')}</div>
+        <div class="pool"></div>
+        <div class="cloud"></div>
+        <img class="flamingo" src="${FLAMINGO.float}" alt="" draggable="false">
+      </div>
     </div>`);
   const scene = app.querySelector('.scene');
   slotEls = [...scene.querySelectorAll('.drink')];
@@ -275,28 +274,16 @@ function placeDrink(el, slot) {
   el.classList.toggle('front', slot.row === 1);
 }
 
-/**
- * The flamingo's spot in the pool, and its spot leaning over drink `pos` (default: the middle of the
- * front tier). At home it floats close to you, in the bottom right corner, partly out of the picture,
- * with its head just over the counter's edge.
- */
-function flamingoSpots(pos = null) {
+/** The flamingo's spot in the pool, and its spot at the front of the bar. */
+function flamingoSpots() {
   const L = layout;
-  const scene = app.querySelector('.scene');
-  const { width, height } = scene.getBoundingClientRect();
-  const inset = parseFloat(getComputedStyle(scene).paddingLeft) || 0;
-  const size = Math.round(Math.max(96, Math.min(L.drink * 1.35, height * 0.55, 260)));
-  const slot = L.slots[pos ?? 8];
+  const scene = app.querySelector('.scene').getBoundingClientRect();
+  const size = Math.round(Math.max(64, Math.min(L.drink * 1.35, 150, L.pool * 1.25 + 20)));
+  const barTop = L.canopy;
   return {
     size,
-    // The float picture's head starts 22% down from its top.
-    home: { left: width - inset - size * 0.92, top: Math.max(L.counterTop - size * 0.3, height - size * 0.78) },
-    bar: {
-      // It faces left, and leaning, its beak's tip is about 9% in from the left and 47% down:
-      // it goes to the top of the drink's glass.
-      left: Math.max(-size * 0.05, Math.min(width - size, slot.left + slot.size / 2 - size * 0.09)),
-      top: slot.top + slot.size * 0.3 - size * 0.47,
-    },
+    home: { left: scene.width - size - 8, top: scene.height - size - Math.max(4, (L.pool - size) * 0.35) },
+    bar: { left: scene.width / 2 - size * 0.62, top: barTop + L.ellipse.top + L.ellipse.height - size * 0.78 },
   };
 }
 
@@ -365,63 +352,82 @@ function sparkles(count, area, ms) {
   return Promise.all(out);
 }
 
-let bannerNote = null; // replaces the poisoning banner while the shuffle plays
-
-/** The shuffle starts gently and speeds up: about 4 seconds in all. */
-const shuffleStepMs = (k) => speed(Math.max(165, 430 - k * 24));
+const CLOSED_EYE = `<svg class="eyes-icon" viewBox="0 0 120 60" aria-hidden="true">
+  <path d="M12 18 Q60 58 108 18" />
+  <path d="M30 34 L22 48 M48 41 L45 56 M72 41 L75 56 M90 34 L98 48" />
+</svg>`;
+const EYES_READ_MS = 1800; // time to read "close your eyes" before the count starts
+const EYES_COUNT = 5;
 
 /**
- * Everyone watches: the flamingo paddles up to one drink, leans over, and poisons it (it fizzes
- * purple, then the fizz sinks in and it looks like the others again). The flamingo paddles home and
- * the drinks shuffle, faster and faster. Players who follow the poisoned drink can avoid it.
- * The animation shows exactly the swaps the rules apply (round.shuffle).
+ * Everyone closes their eyes and counts to five out loud; the screen goes dark too, so a peek shows
+ * nothing. The counting is the cue to open (there's no sound), and the screen says "Open your eyes!"
+ * at five. The count runs in real seconds, even with reduced motion, because it's paced to voices.
+ */
+function eyesClosed() {
+  const el = document.createElement('div');
+  el.className = 'eyes';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `${CLOSED_EYE}
+    <p class="eyes-title">Everybody close your eyes!</p>
+    <p class="eyes-text">Count to five out loud. No peeking!</p>
+    <p class="eyes-count" aria-hidden="true"></p>`;
+  app.querySelector('.screen').append(el);
+  const count = el.querySelector('.eyes-count');
+  const shut = wait(EYES_READ_MS);
+  const counted = (async () => {
+    await shut;
+    for (let n = 1; n <= EYES_COUNT; n++) {
+      count.textContent = n;
+      count.animate([{ transform: 'scale(1.4)', opacity: 0.4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+      await wait(1000);
+    }
+  })();
+  const open = async () => {
+    el.classList.add('open');
+    el.querySelector('.eyes-title').textContent = 'Open your eyes!';
+    count.textContent = '';
+    await wait(1100);
+    await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' }).finished;
+    el.remove();
+  };
+  return { shut, counted, open };
+}
+
+/**
+ * Everyone closes their eyes. In the dark, the flamingo paddles up, leans over, and a poison cloud
+ * covers the whole bar. Eyes open on the sparkling cloud; the drinks shuffle as it clears, and the
+ * flamingo paddles home. Which drink got the poison is never shown: it's picked in game.js,
+ * independently of this animation.
  */
 async function poisonSequence() {
   const r = match.round;
   const fl = app.querySelector('.flamingo');
+  const cloud = app.querySelector('.cloud');
   lock(true);
-  bannerNote = null;
-  updateHud();
-  await wait(speed(500));
-  // The drink stays in front of the flamingo, so everyone sees which one it poisons.
-  const target = slotEls[r.poisonedAt];
-  target.style.zIndex = 8;
-  let spots = flamingoSpots(r.poisonedAt);
-  await paddle(fl, spots.home, spots.bar, 1300);
+  const eyes = eyesClosed();
+  await eyes.shut;
+  let spots = flamingoSpots();
+  await paddle(fl, spots.home, spots.bar, 1100);
   fl.src = FLAMINGO.lean;
-  await fl.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-10deg) translateY(5%)' }, { transform: 'rotate(0)' }], { duration: speed(600) }).finished;
-
-  // The poison goes in.
-  const img = target.querySelector('img');
-  const s = layout.slots[r.poisonedAt];
-  img.src = drinkSrc(r.drinks[r.poisonedAt], true);
-  target.classList.add('poisoned');
-  bubbles(target);
-  await Promise.all([
-    sparkles(14, { left: s.left - 10, top: s.top - 10, width: s.size + 20, height: s.size + 20 }, 1100),
-    img.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: speed(600) }).finished,
-  ]);
-  fl.src = FLAMINGO.smug;
-  await wait(speed(1100));
-  // The fizz sinks in: from here it looks just like the others.
-  await img.animate([{ opacity: 1 }, { opacity: 0.2 }], { duration: speed(350), fill: 'forwards' }).finished;
-  img.src = drinkSrc(r.drinks[r.poisonedAt]);
-  target.classList.remove('poisoned');
-  await img.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: speed(350), fill: 'forwards' }).finished;
-  img.getAnimations().forEach((a) => a.cancel());
-
+  await fl.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg) translateY(4%)' }, { transform: 'rotate(0)' }], { duration: speed(500) }).finished;
+  cloud.animate([{ opacity: 0 }, { opacity: 1 }], { duration: speed(400), fill: 'forwards' });
   fl.src = FLAMINGO.float;
-  spots = flamingoSpots(r.poisonedAt);
-  await paddle(fl, spots.bar, spots.home, 1000);
-  target.style.zIndex = '';
+  await eyes.counted;
 
-  bannerNote = 'Keep your eye on the poisoned drink!';
-  updateHud();
-  await wait(speed(700));
-  slotEls = await animateSwaps(slotEls, layout.slots, r.shuffle, { stepMs: shuffleStepMs, place: placeDrink });
+  const sc = app.querySelector('.scene').getBoundingClientRect();
+  const area = { left: 0, top: layout.canopy - 10, width: sc.width, height: layout.bar + 20 };
+  await eyes.open();
+
+  // The drinks shuffle where everyone can see, while the cloud clears.
+  const fade = cloud.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: speed(2200), fill: 'forwards' });
+  const sparkling = sparkles(28, area, 1500);
+  slotEls = await animateSwaps(slotEls, layout.slots, r.shuffle, { stepMs: speed(300), place: placeDrink });
   slotEls.forEach((el, pos) => { el.dataset.pos = pos; });
-  bannerNote = null;
+  await Promise.all([fade.finished, sparkling]);
 
+  spots = flamingoSpots();
+  await paddle(fl, spots.bar, spots.home, 900);
   match = { ...match, round: startSipping(match.round) };
   persist();
   updateHud();
@@ -473,7 +479,7 @@ function bubbles(el, count = 12) {
 /** The poisoned drink swaps to its fizzing image, and the flamingo looks smug. */
 async function revealPoison(el, animate = true) {
   const img = el.querySelector('img');
-  img.src = drinkSrc(el.dataset.id, true);
+  img.src = drinkSrc(el.dataset.id, 'poison');
   el.classList.add('poisoned');
   const fl = app.querySelector('.flamingo');
   fl.src = FLAMINGO.smug;
@@ -502,7 +508,10 @@ async function onDrink(el) {
   lock(true);
   await sipAnimation(el);
   if (res.outcome === 'safe') {
+    // All gone: the glass is empty now.
+    el.querySelector('img').src = drinkSrc(el.dataset.id, 'empty');
     el.classList.add('sipped');
+    el.setAttribute('aria-label', `${DRINK_NAMES[el.dataset.id]}, empty`);
     toast(`Phew! ${nameOf(r.turn)}'s safe.`);
     updateHud();
     lock(false);
@@ -550,18 +559,14 @@ function showResults(party) {
   const w = match.winner;
   setScreen(`
     <div class="screen results p${w}">
-      <div class="results-art">
-        ${tile(match.players[w].icon)}
-        <img class="results-flamingo" src="${FLAMINGO.smug}" alt="">
-      </div>
-      <div class="results-text">
-        <h1>${esc(nameOf(w))} wins!</h1>
-        <div class="final-score"><span class="s0">${match.score[0]}</span> – <span class="s1">${match.score[1]}</span></div>
-        ${dotsHtml()}
-        ${bonusOffer()}
-        <div class="btn-row"><button class="btn btn-green" data-action="again">Play again</button></div>
-        <button class="btn btn-ghost" data-action="to-setup">New players</button>
-      </div>
+      ${tile(match.players[w].icon)}
+      <h1>${esc(nameOf(w))} wins!</h1>
+      <div class="final-score"><span class="s0">${match.score[0]}</span> – <span class="s1">${match.score[1]}</span></div>
+      ${dotsHtml()}
+      <img class="results-flamingo" src="${FLAMINGO.smug}" alt="">
+      ${bonusOffer()}
+      <div class="btn-row"><button class="btn btn-green" data-action="again">Play again</button></div>
+      <button class="btn btn-ghost" data-action="to-setup">New players</button>
     </div>`);
   if (party) celebrate();
 }
@@ -608,7 +613,7 @@ function onClick(e) {
     case 'icon-random': randomIcon(Number(btn.dataset.player), btn); break;
     case 'start': readNames(); startMatch(); break;
     case 'to-setup': stopEffects(); match = null; persist(); showSetup(); break;
-    case 'go': showGame(); poisonSequence(); break;
+    case 'go': showGame(match.round.from); poisonSequence(); break;
     case 'board': showGame(); break;
     case 'drink': onDrink(btn); break;
     case 'next-round': nextRound(); break;
@@ -645,9 +650,12 @@ function resume() {
     revealPoison(slotEls[r.poison], false);
     return showRoundOver(false);
   }
-  // The app closed during the flamingo or the shuffle: show it all again from the start. Nothing in it
-  // is secret, and players need to see it to follow the poisoned drink.
-  if (r.phase === 'poisoning') return showRoundIntro();
+  // Mid-round, or the app closed during the flamingo's animation: the poison was already picked,
+  // so skip the animation and go straight to sipping.
+  if (r.phase === 'poisoning') {
+    match = { ...match, round: startSipping(r) };
+    persist();
+  }
   return showResumeCover();
 }
 
@@ -656,7 +664,7 @@ function start() {
   if (saved?.setup?.players?.length === 2) setup = saved.setup;
   try {
     if (saved?.match) {
-      match = upgradeMatch(saved.match);
+      match = upgradeMatch(saved.match, Math.random);
       preloadArt();
       resume();
     } else {
